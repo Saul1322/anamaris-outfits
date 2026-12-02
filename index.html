@@ -18,15 +18,16 @@
             aviso.textContent += (aviso.textContent ? ' | ' : '') + mensaje + ' (línea ' + linea + ')';
         };
 
-        /* Foto que no existe: se muestra un recuadro con el código (en lencería y carteritas) */
+        /* Foto que no existe: muestra un recuadro limpio con el código o nombre del producto */
         document.addEventListener('error', function (e) {
             var img = e.target;
             if (!img || img.tagName !== 'IMG') return;
-            var tarjeta = img.closest ? img.closest('.product-card[data-category="lenceria"], .product-card[data-category="carteritas"]') : null;
-            if (!tarjeta || !img.parentNode) return;
+            var tarjeta = img.closest ? img.closest('.product-card') : null;
+            if (!tarjeta || !img.parentNode || img.closest('#detalle')) return;
             var caja = document.createElement('div');
             caja.className = 'sin-foto';
-            caja.textContent = (img.getAttribute('alt') || '').replace(/^(Lencería|Carterita)\s+/i, '');
+            var codigo = tarjeta.getAttribute('data-codigo') || (img.getAttribute('alt') || '').replace(/^(Lencería|Carterita)\s+/i, '');
+            caja.textContent = codigo;
             img.parentNode.replaceChild(caja, img);
         }, true);
 
@@ -127,7 +128,7 @@
 
         /* ---------- Carrito de compras ---------- */
         var CLAVE_CARRITO = 'anamariCarrito';
-        var NUMERO_PEDIDOS = '593998724301';
+        var NUMERO_PEDIDOS = '593998585475';
         var carrito = [];
         var temporizadorAviso = null;
 
@@ -456,9 +457,12 @@
             var tienePrecio = precioEl ? (precioDeTexto(precioEl.textContent) !== null) : false;
             var consulta = tarjeta.querySelector('a.btn-buy');
 
-            /* Fotos: la principal y las que existan con -2, -3, -4 (para lencería y carteritas) */
+            /* Fotos en modo híbrido: si la variante tiene url_foto (Drive/Web) la usa; si no, busca en fotos/ */
             var fotos = [];
-            if (cat === 'lenceria' || cat === 'carteritas') {
+            var varianteActiva = (tarjeta._variantes && tarjeta._variantes[tarjeta._activa]) ? tarjeta._variantes[tarjeta._activa] : null;
+            if (varianteActiva && varianteActiva.fotos && varianteActiva.fotos.length) {
+                fotos = varianteActiva.fotos.slice();
+            } else if (tarjeta.getAttribute('data-foto-base') || cat === 'lenceria' || cat === 'carteritas') {
                 var base = carpetaDeFotos() + (tarjeta.getAttribute('data-foto-base') || titulo);
                 fotos.push(base + '.jpg');
                 for (var n = 2; n <= FOTOS_EXTRA + 1; n++) fotos.push(base + '-' + n + '.jpg');
@@ -504,6 +508,7 @@
                 slide.className = 'detalle-slide';
                 var foto = document.createElement('img');
                 foto.alt = titulo;
+                foto.referrerPolicy = 'no-referrer';
                 foto.onerror = function () {
                     var s = this.parentNode;
                     if (s && s.parentNode) s.parentNode.removeChild(s);
@@ -701,7 +706,7 @@
                     </div>
                     <div class="product-footer">
                         <span class="product-price">$25.00</span>
-                        <a href="https://wa.me/593998724301?text=¡Hola!%20Quiero%20más%20información" target="_blank" class="btn-buy">Lo quiero</a>
+                        <a href="https://wa.me/593998585475?text=¡Hola!%20Quiero%20más%20información" target="_blank" class="btn-buy">Lo quiero</a>
                     </div>
                 </div>
             </article>
@@ -713,7 +718,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0001</h3>
                     <p class="product-desc">Alto:18cm Ancho:19cm Profundidad:9cm</p>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0001.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0001.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:13cm Ancho:23cm Profundidad:8cm">
@@ -722,7 +727,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0002</h3>
                     <p class="product-desc">Alto:13cm Ancho:23cm Profundidad:8cm</p>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0002.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0002.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:18cm Ancho:18cm Profundidad:9cm">
@@ -731,7 +736,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0003</h3>
                     <p class="product-desc">Alto:18cm Ancho:18cm Profundidad:9cm</p>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0003.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0003.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:19cm Ancho:21cm Profundidad:7,5cm">
@@ -740,7 +745,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0004</h3>
                     <p class="product-desc">Alto:19cm Ancho:21cm Profundidad:7,5cm</p>
-                    <div class="product-footer"><span class="product-price">$20.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0004.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$20.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0004.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:19cm Ancho:19cm Profundidad:8cm">
@@ -749,7 +754,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0005</h3>
                     <p class="product-desc">Alto:19cm Ancho:19cm Profundidad:8cm</p>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0005.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0005.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:24cm Ancho:18cm Profundidad:6cm">
@@ -758,7 +763,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0006</h3>
                     <p class="product-desc">Alto:24cm Ancho:18cm Profundidad:6cm</p>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0006.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0006.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:14cm Ancho:23cm Profundidad:7.5cm">
@@ -767,7 +772,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0007</h3>
                     <p class="product-desc">Alto:14cm Ancho:23cm Profundidad:7.5cm</p>
-                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0007.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0007.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:17cm Ancho:21cm Profundidad:7.5cm">
@@ -776,7 +781,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0008</h3>
                     <p class="product-desc">Alto:17cm Ancho:21cm Profundidad:7.5cm</p>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0008.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0008.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:23cm Ancho:16cm Profundidad:8cm">
@@ -785,7 +790,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0009</h3>
                     <p class="product-desc">Alto:23cm Ancho:16cm Profundidad:8cm</p>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0009.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0009.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card agotado" data-category="carteritas" data-descripcion="Alto:20cm Ancho:15cm Profundidad:7cm">
@@ -812,7 +817,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0012</h3>
                     <p class="product-desc">Alto:23cm Ancho:15cm Profundidad:8.5cm</p>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0012.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0012.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card agotado" data-category="carteritas" data-descripcion="Alto:17cm Ancho:24cm Profundidad:8cm">
@@ -839,7 +844,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0015</h3>
                     <p class="product-desc">Alto:26cm Ancho:22cm Profundidad:10cm</p>
-                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0015.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0015.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card agotado" data-category="carteritas" data-descripcion="Alto:26cm Ancho:22cm Profundidad:10cm">
@@ -857,7 +862,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0017</h3>
                     <p class="product-desc">Alto:19cm Ancho:23cm Profundidad:7cm</p>
-                    <div class="product-footer"><span class="product-price">$13.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0017.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$13.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0017.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:24cm Ancho:17cm Profundidad:5cm">
@@ -866,7 +871,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0018</h3>
                     <p class="product-desc">Alto:24cm Ancho:17cm Profundidad:5cm</p>
-                    <div class="product-footer"><span class="product-price">$13.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0018.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$13.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0018.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:17cm Ancho:23cm Profundidad:2cm">
@@ -875,7 +880,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0019</h3>
                     <p class="product-desc">Alto:17cm Ancho:23cm Profundidad:2cm</p>
-                    <div class="product-footer"><span class="product-price">$5.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0019.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$5.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0019.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:23cm Ancho:27cm Profundidad:6cm">
@@ -884,7 +889,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0020</h3>
                     <p class="product-desc">Alto:23cm Ancho:27cm Profundidad:6cm</p>
-                    <div class="product-footer"><span class="product-price">$22.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0020.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$22.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0020.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:19cm Ancho:21cm Profundidad:6cm">
@@ -893,7 +898,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0021</h3>
                     <p class="product-desc">Alto:19cm Ancho:21cm Profundidad:6cm</p>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0021.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0021.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:23cm Ancho:10.5cm Profundidad:7cm">
@@ -902,7 +907,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0022</h3>
                     <p class="product-desc">Alto:23cm Ancho:10.5cm Profundidad:7cm</p>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0022.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0022.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:14cm Ancho:24cm Profundidad:7cm">
@@ -911,7 +916,7 @@
                     <span class="product-category">Carteritas</span>
                     <h3 class="product-title">BLS0023</h3>
                     <p class="product-desc">Alto:14cm Ancho:24cm Profundidad:7cm</p>
-                    <div class="product-footer"><span class="product-price">$17.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0023.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$17.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20carterita%20BLS0023.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
 
@@ -922,7 +927,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0001</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$13.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0001.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$13.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0001.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -931,7 +936,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0002</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span></div>
-                    <div class="product-footer"><span class="product-price">$9.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0002.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$9.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0002.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -940,7 +945,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0003</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag sin-stock">L</span><span class="size-tag">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$7.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0003.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$7.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0003.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -949,7 +954,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0004</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">S</span><span class="size-tag sin-stock">M</span><span class="size-tag">L</span><span class="size-tag">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$12.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0004.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$12.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0004.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card agotado" data-category="lenceria">
@@ -967,7 +972,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0006</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag sin-stock">L</span><span class="size-tag sin-stock">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0006.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0006.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card agotado" data-category="lenceria">
@@ -985,7 +990,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0008N</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">M</span></div>
-                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0008N.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0008N.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -994,7 +999,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0008R</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0008R.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0008R.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1003,7 +1008,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0009</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0009.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0009.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1012,7 +1017,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0010</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0010.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0010.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1021,7 +1026,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0011</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag sin-stock">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$13.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0011.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$13.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0011.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1030,7 +1035,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0012</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">S</span><span class="size-tag sin-stock">M</span><span class="size-tag sin-stock">L</span><span class="size-tag">XL</span><span class="size-tag sin-stock">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0012.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0012.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1039,7 +1044,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0013</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag">S</span><span class="size-tag sin-stock">M</span><span class="size-tag">L</span><span class="size-tag sin-stock">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0013.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0013.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1048,7 +1053,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0014</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag">S</span><span class="size-tag sin-stock">M</span><span class="size-tag sin-stock">L</span><span class="size-tag sin-stock">XL</span><span class="size-tag sin-stock">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$18.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0014.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$18.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0014.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1057,7 +1062,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0015</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XS</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0015.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0015.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card agotado" data-category="lenceria">
@@ -1075,7 +1080,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0017</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XS</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$17.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0017.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$17.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0017.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1084,7 +1089,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0018</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0018.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0018.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1093,7 +1098,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0019</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">S</span><span class="size-tag sin-stock">M</span><span class="size-tag">L</span><span class="size-tag sin-stock">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0019.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0019.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1102,7 +1107,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0020</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">S</span><span class="size-tag sin-stock">M</span><span class="size-tag sin-stock">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$19.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0020.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$19.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0020.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1111,7 +1116,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0021</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$12.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0021.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$12.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0021.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1120,7 +1125,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0022</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag sin-stock">L</span><span class="size-tag sin-stock">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0022.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0022.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1129,7 +1134,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0023R</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag sin-stock">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0023R.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0023R.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1138,7 +1143,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0023N</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag sin-stock">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">Consultar</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0023N.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">Consultar</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0023N.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1147,7 +1152,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0024</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag sin-stock">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$19.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0024.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$19.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0024.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1156,7 +1161,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0025</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$22.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0025.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$22.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0025.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1165,7 +1170,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0026R</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag sin-stock">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$8.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0026R.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$8.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0026R.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1174,7 +1179,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0026N</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag sin-stock">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">Consultar</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0026N.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">Consultar</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0026N.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1183,7 +1188,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0027</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag sin-stock">M</span><span class="size-tag sin-stock">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0027.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0027.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1192,7 +1197,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0028R</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag sin-stock">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">Consultar</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0028R.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">Consultar</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0028R.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1201,7 +1206,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0028B</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag sin-stock">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$9.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0028B.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$9.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0028B.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1210,7 +1215,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0029</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$13.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0029.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$13.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0029.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1219,7 +1224,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0030</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$10.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0030.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$10.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0030.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card agotado" data-category="lenceria">
@@ -1237,7 +1242,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0032</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">L</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$10.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0032.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$10.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0032.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1246,7 +1251,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0033</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag sin-stock">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$22.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0033.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$22.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0033.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1255,7 +1260,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0034L</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag">S</span><span class="size-tag sin-stock">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$12.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0034L.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$12.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0034L.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1264,7 +1269,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0034C</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">Consultar</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0034C.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">Consultar</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0034C.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1273,7 +1278,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0035N</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0035N.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0035N.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1282,7 +1287,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0035C</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">S</span><span class="size-tag">M</span><span class="size-tag sin-stock">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">Consultar</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0035C.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">Consultar</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0035C.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1291,7 +1296,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0036</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">M</span><span class="size-tag">L</span></div>
-                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0036.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$16.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0036.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1300,7 +1305,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0037</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag sin-stock">L</span><span class="size-tag">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0037.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0037.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1309,7 +1314,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0038</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0038.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0038.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1318,7 +1323,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0039</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag sin-stock">XS</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag sin-stock">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0039.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$15.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0039.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1327,7 +1332,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0040</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">XS</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span><span class="size-tag">XXL</span></div>
-                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0040.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$14.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0040.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
             <article class="product-card" data-category="lenceria">
@@ -1336,7 +1341,7 @@
                     <span class="product-category">Lencería</span>
                     <h3 class="product-title">LEN0041</h3>
                     <div class="product-sizes"><span class="size-label">Tallas:</span><span class="size-tag">S</span><span class="size-tag">M</span><span class="size-tag">L</span><span class="size-tag">XL</span></div>
-                    <div class="product-footer"><span class="product-price">$20.00</span><a href="https://wa.me/593998724301?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0041.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
+                    <div class="product-footer"><span class="product-price">$20.00</span><a href="https://wa.me/593998585475?text=%C2%A1Hola%21%20Me%20interesa%20la%20prenda%20LEN0041.%20%C2%BFEst%C3%A1%20disponible%3F" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a></div>
                 </div>
             </article>
 
@@ -1357,7 +1362,7 @@
                     </div>
                     <div class="product-footer">
                         <span class="product-price">$25.00</span>
-                        <a href="https://wa.me/593998724301?text=¡Hola!%20Quiero%20más%20información" target="_blank" class="btn-buy">Lo quiero</a>
+                        <a href="https://wa.me/593998585475?text=¡Hola!%20Quiero%20más%20información" target="_blank" class="btn-buy">Lo quiero</a>
                     </div>
                 </div>
             </article>
@@ -1379,7 +1384,7 @@
                     </div>
                     <div class="product-footer">
                         <span class="product-price">$25.00</span>
-                        <a href="https://wa.me/593998724301?text=¡Hola!%20Quiero%20más%20información" target="_blank" class="btn-buy">Lo quiero</a>
+                        <a href="https://wa.me/593998585475?text=¡Hola!%20Quiero%20más%20información" target="_blank" class="btn-buy">Lo quiero</a>
                     </div>
                 </div>
             </article>
@@ -1420,7 +1425,7 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
                     <span>TikTok</span>
                 </a>
-                <a href="https://wa.me/593998724301?text=¡Hola!%20Quiero%20más%20información" target="_blank" rel="noopener" class="social-btn whatsapp" aria-label="WhatsApp">
+                <a href="https://wa.me/593998585475?text=¡Hola!%20Quiero%20más%20información" target="_blank" rel="noopener" class="social-btn whatsapp" aria-label="WhatsApp">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
                     <span>WhatsApp</span>
                 </a>
@@ -1474,17 +1479,15 @@
     </script>
 
 
-    <!-- Lencería y Carteritas conectadas a Google Sheets -->
+    <!-- Catálogo completo conectado a INVENTARIO MAESTRO AO (Pestaña Web_Catalogo) -->
     <script>
-        /* >>> Enlace de "Publicar en la Web" (CSV) de la Hoja 1 (Lencería) <<< */
-        var URL_HOJA_LENCERIA = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5JN4OwXvhxmisFOkXd4v5Bx0rus5pR6IJGrvvahzkblL9Jy6UmfN9poO6ouaaNRRUlEys9KZWAUPH/pub?gid=0&single=true&output=csv';
-        /* >>> Si publicas la Hoja 2 (Carteritas) como CSV, pega su enlace aquí (mientras diga PEGA_AQUI usa las 23 carteritas ya cargadas arriba) <<< */
-        var URL_HOJA_CARTERITAS = 'PEGA_AQUI_CSV_HOJA_2';
+        /* >>> PASO ÚNICO: En Google Sheets (INVENTARIO MAESTRO AO) ve a Archivo > Compartir > Publicar en la web,
+               elige la pestaña "Web_Catalogo" en formato "Valores separados por comas (.csv)" y pega el enlace aquí <<< */
+        var URL_HOJA_MAESTRA = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT78O6XVdUebhaR_MRIq33h4nXRCC4HF1nZmcOBql56vezavKgARMw24ocTLDWAnZqp75xaJ6ftQYj4/pub?gid=1190869875&single=true&output=csv';
 
-        var CARPETA_FOTOS = 'fotos/';       // las fotos se llaman como el código: fotos/LEN0001.jpg o fotos/BLS0001.jpg
-        var MOSTRAR_AGOTADOS = true;        // false = ocultar los productos sin stock
-        var MOSTRAR_ESTADO_HOJA = false;     // true = muestra abajo si la hoja se leyó bien (ponlo en false al publicar)
-        window.categoriaActual = 'inicio';
+        var CARPETA_FOTOS = 'fotos/';       // Modo híbrido: si url_foto está vacío, busca aquí (fotos/LEN0001.jpg, fotos/BLS0001.jpg)
+        var MOSTRAR_AGOTADOS = true;        // false = ocultar los productos con stock total 0
+        var MOSTRAR_ESTADO_HOJA = false;    // ponlo en true temporalmente si quieres ver el aviso de lectura abajo
 
         /* ---------- Lectura del CSV de Google Sheets ---------- */
         function leerCSV(texto) {
@@ -1509,144 +1512,69 @@
         function leerPrecio(texto) {
             var s = String(texto || '').replace(/[^0-9.,]/g, '');
             if (!s) return null;
-            if (s.indexOf(',') !== -1) s = s.replace(/\./g, '').replace(',', '.');
+            if (s.indexOf(',') !== -1 && s.indexOf('.') === -1) s = s.replace(',', '.');
+            else if (s.indexOf(',') !== -1 && s.indexOf('.') !== -1) s = s.replace(/\./g, '').replace(',', '.');
             var n = parseFloat(s);
             return isNaN(n) ? null : n;
         }
 
-        function procesarLenceria(filas) {
-            var TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
-            var cab = -1, col = {};
-            for (var i = 0; i < filas.length; i++) {
-                var primera = (filas[i][0] || '').trim().toUpperCase();
-                if (primera === 'CODIGO' || primera === 'CÓDIGO') { cab = i; break; }
+        function limpiarClave(texto) {
+            var t = String(texto || '').trim().toLowerCase();
+            if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            return t.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+        }
+
+        function slugCategoria(texto) {
+            var t = String(texto || '').trim().toLowerCase();
+            if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            t = t.replace(/[^a-z0-9]+/g, '');
+            if (t === 'lencerias') return 'lenceria';
+            if (t === 'cartera' || t === 'carteras' || t === 'bolsos' || t === 'bolso') return 'carteritas';
+            if (t === 'bebes') return 'bebe';
+            if (t === 'ninas') return 'nina';
+            return t || 'general';
+        }
+
+        /* Convierte enlaces compartidos de Google Drive en URLs de imagen rápidas para web */
+        function normalizarUrlFoto(url) {
+            var u = String(url || '').trim();
+            if (!u) return '';
+            var m = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (!m) m = u.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([a-zA-Z0-9_-]+)/);
+            if (m && m[1]) {
+                return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1000';
             }
-            if (cab === -1) return [];
-            for (var j = 0; j < filas[cab].length; j++) {
-                col[filas[cab][j].trim().toUpperCase()] = j;
-            }
+            return u;
+        }
+
+        function extraerListaFotos(campoUrl) {
+            var crudo = String(campoUrl || '').trim();
+            if (!crudo) return [];
+            var partes = crudo.split('|');
             var lista = [];
-            var primeraFila = null;
-            var filaAnterior = -1;
-            for (var r = cab + 1; r < filas.length; r++) {
-                var f = filas[r];
-                var codigo = (f[0] || '').trim();
-                var idxColor = col['COLOR'] !== undefined ? col['COLOR'] : col['COLORES'];
-                var color = idxColor !== undefined ? (f[idxColor] || '').trim() : '';
-
-                var esModelo = /^LEN/i.test(codigo);
-                var esOtroColor = !codigo && color !== '' && primeraFila !== null && filaAnterior === r - 1;
-                if (!esModelo && !esOtroColor) { primeraFila = null; continue; }
-
-                var tallas = [], total = 0;
-                for (var t = 0; t < TALLAS.length; t++) {
-                    var idx = col[TALLAS[t]];
-                    if (idx === undefined) continue;
-                    var v = (f[idx] || '').trim().toUpperCase();
-                    if (v === '' || v === 'N/V') continue;
-                    var n = parseInt(v, 10);
-                    if (isNaN(n)) continue;
-                    tallas.push({ talla: TALLAS[t], cantidad: n });
-                    if (n > 0) total += n;
-                }
-                var foto = col['FOTO'] !== undefined ? (f[col['FOTO']] || '').trim() : '';
-                var idxDesc = col['DESCRIPCION'] !== undefined ? col['DESCRIPCION'] : col['DESCRIPCIÓN'];
-                var descripcion = idxDesc !== undefined ? (f[idxDesc] || '').trim() : '';
-                var idxHex = col['HEX'] !== undefined ? col['HEX'] : (col['COLOR HEX'] !== undefined ? col['COLOR HEX'] : col['TONO']);
-                var hex = idxHex !== undefined ? (f[idxHex] || '').trim() : '';
-
-                var item = {
-                    codigo: esModelo ? codigo.toUpperCase() : primeraFila.codigo,
-                    tallas: tallas,
-                    total: total,
-                    precio: leerPrecio(f[col['PRECIO']]),
-                    foto: foto,
-                    descripcion: descripcion,
-                    color: color,
-                    hex: hex
-                };
-                if (esOtroColor) {
-                    if (item.precio === null) item.precio = primeraFila.precio;
-                    if (!item.descripcion) item.descripcion = primeraFila.descripcion;
-                } else {
-                    primeraFila = item;
-                }
-                filaAnterior = r;
-                lista.push(item);
+            for (var i = 0; i < partes.length; i++) {
+                var u = normalizarUrlFoto(partes[i]);
+                if (u) lista.push(u);
             }
             return lista;
         }
 
-        /* ---------- Procesamiento de Carteritas (Hoja 2) ---------- */
-        function procesarCarteritas(filas) {
-            var cab = -1, col = {};
-            for (var i = 0; i < filas.length; i++) {
-                var primera = (filas[i][0] || '').trim().toUpperCase();
-                if (primera === 'CODIGO' || primera === 'CÓDIGO') { cab = i; break; }
-            }
-            if (cab === -1) return [];
-            for (var j = 0; j < filas[cab].length; j++) {
-                col[filas[cab][j].trim().toUpperCase()] = j;
-            }
-            var lista = [];
-            for (var r = cab + 1; r < filas.length; r++) {
-                var f = filas[r];
-                var codigo = (f[0] || '').trim().toUpperCase();
-                if (!/^(BLS|BSL)/i.test(codigo)) continue;
-
-                var idxCant = col['CANTIDAD'] !== undefined ? col['CANTIDAD'] : 1;
-                var cant = parseInt((f[idxCant] || '0').trim(), 10);
-                if (isNaN(cant)) cant = 0;
-
-                var idxDesc = col['DESCRIPCIÓN'] !== undefined ? col['DESCRIPCIÓN'] : (col['DESCRIPCION'] !== undefined ? col['DESCRIPCION'] : 2);
-                var descripcion = (f[idxDesc] || '').trim();
-
-                var idxPrecio = col['PRECIO'] !== undefined ? col['PRECIO'] : 3;
-                var precio = leerPrecio(f[idxPrecio]);
-                var foto = col['FOTO'] !== undefined ? (f[col['FOTO']] || '').trim() : '';
-
-                lista.push({
-                    codigo: codigo,
-                    total: cant,
-                    descripcion: descripcion,
-                    precio: precio,
-                    foto: foto
-                });
-            }
-            return lista;
+        function esValorGenerico(texto) {
+            var t = limpiarClave(texto);
+            return !t || t === 'unico' || t === 'unica' || t === 'u' || t === 'n_a' || t === 'na' || t === 'ninguno';
         }
 
-        function crearTarjetaCarterita(p) {
-            var card = document.createElement('article');
-            var agotado = p.total === 0;
-            card.className = 'product-card' + (agotado ? ' agotado' : '');
-            card.setAttribute('data-category', 'carteritas');
-            card.setAttribute('data-descripcion', p.descripcion || '');
-            card.setAttribute('data-foto-base', p.codigo);
-
-            var etiqueta = agotado ? '<span class="badge badge-agotado">Agotado</span>'
-                         : (p.total === 1 ? '<span class="badge">Última unidad</span>' : '');
-            var precio = p.precio === null ? 'Consultar' : '$' + p.precio.toFixed(2);
-            var mensaje = encodeURIComponent('¡Hola! Me interesa la carterita ' + p.codigo + '. ¿Está disponible?');
-            var boton = agotado
-                ? '<span class="btn-buy disabled">Agotado</span>'
-                : '<a href="https://wa.me/593998724301?text=' + mensaje + '" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a>';
-            var foto = p.foto || (CARPETA_FOTOS + p.codigo + '.jpg');
-
-            card.innerHTML =
-                '<div class="product-image">' + etiqueta +
-                '<img src="' + foto + '" alt="Carterita ' + p.codigo + '" loading="lazy"></div>' +
-                '<div class="product-info">' +
-                '<span class="product-category">Carteritas</span>' +
-                '<h3 class="product-title">' + p.codigo + '</h3>' +
-                (p.descripcion ? '<p class="product-desc">' + escapar(p.descripcion) + '</p>' : '') +
-                '<div class="product-footer"><span class="product-price">' + precio + '</span>' + boton + '</div>' +
-                '</div>';
-
-            return card;
+        function tituloMostrable(nombre, codigoBase) {
+            var nom = String(nombre || '').trim();
+            var cod = String(codigoBase || '').trim();
+            if (!nom) return cod;
+            /* Si el nombre es solo el prefijo automático ("Lencería LEN0001" o "Carterita BLS0001"), muestra el código limpio */
+            var patronAuto = new RegExp('^(lencer[ií]a|carterita|carteritas|prenda|bolso)\\s+' + cod.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+            if (patronAuto.test(nom)) return cod;
+            return nom;
         }
 
-        /* ---------- Colores (Lencería) ---------- */
+        /* ---------- Colores ---------- */
         var COLORES_BASE = {
             'negro': '#222222', 'blanco': '#ffffff', 'rojo': '#d62839', 'rosa': '#f4a6c0', 'rosado': '#f4a6c0',
             'rosada': '#f4a6c0', 'rosa palo': '#f2c6d0', 'fucsia': '#d81b8a', 'morado': '#7b3fa0', 'morada': '#7b3fa0',
@@ -1698,13 +1626,144 @@
             return h;
         }
 
+        /* ---------- Procesamiento unificado de Web_Catalogo / DB_Inventario ---------- */
+        function procesarInventarioMaestro(filas) {
+            var cab = -1, col = {};
+            for (var i = 0; i < Math.min(filas.length, 10); i++) {
+                var mapa = {};
+                for (var j = 0; j < filas[i].length; j++) {
+                    var k = limpiarClave(filas[i][j]);
+                    if (k) mapa[k] = j;
+                }
+                if (mapa['codigo_base'] !== undefined || mapa['id_variante'] !== undefined || mapa['id_producto'] !== undefined) {
+                    cab = i;
+                    col = mapa;
+                    break;
+                }
+            }
+            if (cab === -1) return [];
+
+            function val(fila, nombres) {
+                for (var n = 0; n < nombres.length; n++) {
+                    var idx = col[nombres[n]];
+                    if (idx !== undefined && fila[idx] !== undefined) {
+                        var v = String(fila[idx]).trim();
+                        if (v !== '') return v;
+                    }
+                }
+                return '';
+            }
+
+            /* Agrupa filas planas por codigo_base -> color -> tallas */
+            var productosOrden = [];
+            var porProducto = {};
+
+            for (var r = cab + 1; r < filas.length; r++) {
+                var f = filas[r];
+                var idVar = val(f, ['id_variante']);
+                var codigoBase = val(f, ['codigo_base', 'id_producto', 'codigo']) || idVar;
+                if (!codigoBase) continue;
+
+                /* Filtros de seguridad por si se conecta directamente DB_Inventario */
+                var visibleWeb = val(f, ['visible_web']).toUpperCase();
+                if (visibleWeb === 'FALSE' || visibleWeb === 'NO' || visibleWeb === '0') continue;
+                var estado = limpiarClave(val(f, ['estado']));
+                if (estado && estado !== 'activo') continue;
+
+                var catNombre = val(f, ['categoria']) || 'General';
+                var catSlug = slugCategoria(catNombre);
+                var nombreRaw = val(f, ['nombre']);
+                var titulo = tituloMostrable(nombreRaw, codigoBase);
+                var colorRaw = val(f, ['color']);
+                var colorLimpio = esValorGenerico(colorRaw) ? '' : colorRaw;
+                var tallaRaw = val(f, ['talla']);
+                var tieneTalla = !esValorGenerico(tallaRaw);
+                var descripcion = val(f, ['medidas', 'descripcion']);
+                var stockNum = parseInt(val(f, ['stock', 'cantidad']) || '0', 10);
+                if (isNaN(stockNum) || stockNum < 0) stockNum = 0;
+
+                var precioVenta = leerPrecio(val(f, ['precio_venta', 'precio']));
+                var precioOferta = leerPrecio(val(f, ['precio_oferta']));
+                var fotos = extraerListaFotos(val(f, ['url_foto', 'foto']));
+                var hex = val(f, ['hex', 'color_hex', 'tono']);
+
+                var claveProd = catSlug + '::' + codigoBase.toUpperCase();
+                if (!porProducto[claveProd]) {
+                    porProducto[claveProd] = {
+                        codigo: codigoBase,
+                        catSlug: catSlug,
+                        catNombre: catNombre,
+                        variantesOrden: [],
+                        porColor: {}
+                    };
+                    productosOrden.push(porProducto[claveProd]);
+                }
+
+                var prod = porProducto[claveProd];
+                var claveColor = limpiarClave(colorLimpio) || '__unico__';
+
+                if (!prod.porColor[claveColor]) {
+                    var nuevaVar = {
+                        codigo: codigoBase,
+                        titulo: titulo,
+                        catSlug: catSlug,
+                        catNombre: catNombre,
+                        color: colorLimpio,
+                        hex: hex,
+                        descripcion: descripcion,
+                        tallas: [],
+                        total: 0,
+                        precio: precioVenta,
+                        precioOferta: precioOferta,
+                        fotos: fotos
+                    };
+                    prod.porColor[claveColor] = nuevaVar;
+                    prod.variantesOrden.push(nuevaVar);
+                }
+
+                var vObj = prod.porColor[claveColor];
+                if (tieneTalla) {
+                    var tallaExistente = null;
+                    for (var t = 0; t < vObj.tallas.length; t++) {
+                        if (vObj.tallas[t].talla.toUpperCase() === tallaRaw.toUpperCase()) {
+                            tallaExistente = vObj.tallas[t];
+                            break;
+                        }
+                    }
+                    if (tallaExistente) tallaExistente.cantidad += stockNum;
+                    else vObj.tallas.push({ talla: tallaRaw, cantidad: stockNum });
+                }
+                vObj.total += stockNum;
+
+                if (vObj.precio === null && precioVenta !== null) vObj.precio = precioVenta;
+                if (vObj.precioOferta === null && precioOferta !== null) vObj.precioOferta = precioOferta;
+                if (!vObj.descripcion && descripcion) vObj.descripcion = descripcion;
+                if (!vObj.fotos.length && fotos.length) vObj.fotos = fotos;
+            }
+
+            /* Filtrar agotados si el usuario desactivó MOSTRAR_AGOTADOS */
+            var resultado = [];
+            for (var p = 0; p < productosOrden.length; p++) {
+                var grupo = productosOrden[p].variantesOrden;
+                if (!MOSTRAR_AGOTADOS) {
+                    grupo = grupo.filter(function (v) { return v.total > 0; });
+                }
+                if (grupo.length) resultado.push(grupo);
+            }
+            return resultado;
+        }
+
+        /* ---------- Renderizado unificado de tarjetas para todas las categorías ---------- */
         function pintarVariante(card, idx) {
             var variantes = card._variantes;
             if (!variantes || !variantes[idx]) return;
             var p = variantes[idx];
             card._activa = idx;
+
             var agotado = p.total === 0;
             card.className = 'product-card' + (agotado ? ' agotado' : '');
+            card.setAttribute('data-category', p.catSlug);
+            card.setAttribute('data-codigo', p.codigo);
             card.setAttribute('data-descripcion', p.descripcion || '');
 
             var cuantos = variantes.length;
@@ -1712,52 +1771,56 @@
             card.setAttribute('data-foto-base', fotoBase);
             card.setAttribute('data-color-nombre', nombreDelColor(p, idx, cuantos));
 
+            /* Precio y oferta (el precio activo siempre va solo dentro de .product-price para el carrito) */
+            var hayOferta = (p.precioOferta !== null && p.precio !== null && p.precioOferta > 0 && p.precioOferta < p.precio);
+            var precioActivo = hayOferta ? p.precioOferta : p.precio;
+            var precioTexto = precioActivo === null ? 'Consultar' : '$' + precioActivo.toFixed(2);
+            var precioHtml = (hayOferta ? '<s style="font-size:0.8em;opacity:0.55;margin-right:6px;">$' + p.precio.toFixed(2) + '</s>' : '') +
+                             '<span class="product-price">' + precioTexto + '</span>';
+
             var etiqueta = agotado ? '<span class="badge badge-agotado">Agotado</span>'
-                         : (p.total === 1 ? '<span class="badge">Última unidad</span>' : '');
+                         : (p.total === 1 ? '<span class="badge">Última unidad</span>'
+                         : (hayOferta ? '<span class="badge">Oferta</span>' : ''));
 
             var tallasHTML = '';
-            for (var i = 0; i < p.tallas.length; i++) {
-                var t = p.tallas[i];
-                tallasHTML += '<span class="size-tag' + (t.cantidad === 0 ? ' sin-stock' : '') + '">' + t.talla + '</span>';
+            if (p.tallas.length) {
+                tallasHTML = '<div class="product-sizes"><span class="size-label">Tallas:</span>';
+                for (var i = 0; i < p.tallas.length; i++) {
+                    var t = p.tallas[i];
+                    tallasHTML += '<span class="size-tag' + (t.cantidad === 0 ? ' sin-stock' : '') + '">' + escapar(t.talla) + '</span>';
+                }
+                tallasHTML += '</div>';
             }
-            if (!tallasHTML) tallasHTML = '<span class="size-label">Consultar</span>';
 
-            var precio = p.precio === null ? 'Consultar' : '$' + p.precio.toFixed(2);
-            var mensaje = encodeURIComponent('¡Hola! Me interesa la prenda ' + p.codigo + '. ¿Está disponible?');
+            var descHTML = p.descripcion ? '<p class="product-desc">' + escapar(p.descripcion) + '</p>' : '';
+            var coloresHTML = htmlColores(variantes, idx);
+
+            var refMensaje = (p.titulo !== p.codigo) ? (p.titulo + ' (' + p.codigo + ')') : p.codigo;
+            var mensaje = encodeURIComponent('¡Hola! Me interesa ' + refMensaje + (p.color ? ' color ' + p.color : '') + '. ¿Está disponible?');
             var boton = agotado
                 ? '<span class="btn-buy disabled">Agotado</span>'
-                : '<a href="https://wa.me/593998724301?text=' + mensaje + '" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a>';
+                : '<a href="https://wa.me/' + NUMERO_PEDIDOS + '?text=' + mensaje + '" target="_blank" rel="noopener" class="btn-buy">Lo quiero</a>';
 
-            var foto = p.foto || (CARPETA_FOTOS + fotoBase + '.jpg');
-            var coloresHTML = htmlColores(variantes, idx);
+            /* Modo híbrido: prioridad a url_foto (Google Drive / web), si está vacío usa carpeta fotos/ */
+            var fotoSrc = (p.fotos && p.fotos.length) ? p.fotos[0] : (CARPETA_FOTOS + fotoBase + '.jpg');
 
             card.innerHTML =
                 '<div class="product-image">' + etiqueta +
-                '<img src="' + foto + '" alt="Lencería ' + p.codigo + '" loading="lazy"></div>' +
+                '<img src="' + escapar(fotoSrc) + '" alt="' + escapar(p.titulo) + '" loading="lazy" referrerpolicy="no-referrer"></div>' +
                 '<div class="product-info">' +
-                '<span class="product-category">Lencería</span>' +
-                '<h3 class="product-title">' + p.codigo + '</h3>' +
+                '<span class="product-category">' + escapar(p.catNombre) + '</span>' +
+                '<h3 class="product-title">' + escapar(p.titulo) + '</h3>' +
                 (coloresHTML ? '<div class="product-colors"><span class="size-label">Color:</span>' + coloresHTML + '</div>' : '') +
-                '<div class="product-sizes"><span class="size-label">Tallas:</span>' + tallasHTML + '</div>' +
-                '<div class="product-footer"><span class="product-price">' + precio + '</span>' + boton + '</div>' +
+                descHTML +
+                tallasHTML +
+                '<div class="product-footer">' + precioHtml + boton + '</div>' +
                 '</div>';
 
             if (typeof prepararBotonesCarrito === 'function') prepararBotonesCarrito();
         }
 
-        function agruparVariantes(lista) {
-            var grupos = [], porCodigo = {};
-            for (var i = 0; i < lista.length; i++) {
-                var p = lista[i];
-                if (porCodigo[p.codigo] === undefined) { porCodigo[p.codigo] = grupos.length; grupos.push([]); }
-                grupos[porCodigo[p.codigo]].push(p);
-            }
-            return grupos;
-        }
-
-        function crearTarjetaLenceria(variantes) {
+        function crearTarjetaProducto(variantes) {
             var card = document.createElement('article');
-            card.setAttribute('data-category', 'lenceria');
             card._variantes = variantes;
             var activa = 0;
             for (var i = 0; i < variantes.length; i++) {
@@ -1765,6 +1828,18 @@
             }
             pintarVariante(card, activa);
             return card;
+        }
+
+        function aplicarVisibilidadActual() {
+            var productos = document.querySelectorAll('.product-card');
+            var actual = window.categoriaActual || 'inicio';
+            for (var i = 0; i < productos.length; i++) {
+                if (actual === 'inicio') {
+                    productos[i].style.display = (i === 0) ? 'flex' : 'none';
+                } else {
+                    productos[i].style.display = (productos[i].getAttribute('data-category') === actual) ? 'flex' : 'none';
+                }
+            }
         }
 
         function estadoHoja(texto, esError) {
@@ -1782,84 +1857,70 @@
             el.textContent = texto;
         }
 
-        function cargarLenceria() {
-            if (URL_HOJA_LENCERIA.indexOf('PEGA_AQUI') !== -1) return;
+        function cargarInventarioMaestro() {
+            if (!URL_HOJA_MAESTRA || URL_HOJA_MAESTRA.indexOf('PEGA_AQUI') !== -1) {
+                estadoHoja('Pendiente pegar el enlace CSV de Web_Catalogo en URL_HOJA_MAESTRA. Mostrando respaldo local.', true);
+                return;
+            }
 
-            var url = URL_HOJA_LENCERIA + (URL_HOJA_LENCERIA.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+            var url = URL_HOJA_MAESTRA + (URL_HOJA_MAESTRA.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
 
             fetch(url, { cache: 'no-store' })
                 .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
                 .then(function (texto) {
-                    var lista = procesarLenceria(leerCSV(texto));
-                    if (!MOSTRAR_AGOTADOS) lista = lista.filter(function (p) { return p.total > 0; });
-                    if (!lista.length) {
-                        estadoHoja('La hoja se leyó pero no encontré prendas (¿cambió la fila CODIGO?). Se muestran datos de ejemplo.', true);
+                    var grupos = procesarInventarioMaestro(leerCSV(texto));
+                    if (!grupos.length) {
+                        estadoHoja('La hoja se leyó pero no se encontraron productos activos. Se muestra el respaldo local.', true);
                         return;
                     }
 
-                    var viejas = document.querySelectorAll('.product-card[data-category="lenceria"]');
                     var grid = document.querySelector('.catalog-grid');
                     if (!grid) return;
-                    var referencia = viejas.length ? viejas[0] : null;
-                    var visible = (window.categoriaActual === 'lenceria');
 
-                    var grupos = agruparVariantes(lista);
+                    /* Agrupar tarjetas nuevas por categoría para reemplazar solo las categorías presentes en la hoja */
+                    var porCategoria = {};
+                    var ordenCats = [];
                     for (var i = 0; i < grupos.length; i++) {
-                        var tarjeta = crearTarjetaLenceria(grupos[i]);
-                        tarjeta.style.display = visible ? 'flex' : 'none';
-                        grid.insertBefore(tarjeta, referencia);
+                        var catSlug = grupos[i][0].catSlug;
+                        if (!porCategoria[catSlug]) {
+                            porCategoria[catSlug] = [];
+                            ordenCats.push(catSlug);
+                        }
+                        porCategoria[catSlug].push(grupos[i]);
                     }
-                    for (var k = 0; k < viejas.length; k++) viejas[k].remove();
+
+                    for (var c = 0; c < ordenCats.length; c++) {
+                        var slug = ordenCats[c];
+                        var viejas = grid.querySelectorAll('.product-card[data-category="' + slug + '"]');
+                        var referencia = viejas.length ? viejas[0] : null;
+                        var listaCat = porCategoria[slug];
+
+                        for (var j = 0; j < listaCat.length; j++) {
+                            var tarjeta = crearTarjetaProducto(listaCat[j]);
+                            grid.insertBefore(tarjeta, referencia);
+                        }
+                        for (var k = 0; k < viejas.length; k++) {
+                            viejas[k].remove();
+                        }
+                    }
+
+                    aplicarVisibilidadActual();
+                    if (typeof prepararBotonesCarrito === 'function') prepararBotonesCarrito();
 
                     var ahora = new Date();
                     var hora = ('0' + ahora.getHours()).slice(-2) + ':' + ('0' + ahora.getMinutes()).slice(-2);
-                    estadoHoja('Stock leído de tu hoja a las ' + hora + ' · ' + lista.length + ' prendas en ' + grupos.length + ' modelos', false);
+                    estadoHoja('Inventario maestro sincronizado a las ' + hora + ' · ' + grupos.length + ' modelos en ' + ordenCats.length + ' categorías', false);
                 })
                 .catch(function (e) {
-                    console.warn('No se pudo leer la hoja de lencería:', e);
-                    estadoHoja('No se pudo leer tu hoja (' + (e && e.message ? e.message : e) + '). Se muestran datos de ejemplo, NO el stock real.', true);
-                });
-        }
-
-        function cargarCarteritas() {
-            if (!URL_HOJA_CARTERITAS || URL_HOJA_CARTERITAS.indexOf('PEGA_AQUI') !== -1) return;
-
-            var url = URL_HOJA_CARTERITAS + (URL_HOJA_CARTERITAS.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
-
-            fetch(url, { cache: 'no-store' })
-                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-                .then(function (texto) {
-                    var lista = procesarCarteritas(leerCSV(texto));
-                    if (!MOSTRAR_AGOTADOS) lista = lista.filter(function (p) { return p.total > 0; });
-                    if (!lista.length) return;
-
-                    var viejas = document.querySelectorAll('.product-card[data-category="carteritas"]');
-                    var grid = document.querySelector('.catalog-grid');
-                    if (!grid) return;
-                    var referencia = viejas.length ? viejas[0] : null;
-                    var visible = (window.categoriaActual === 'carteritas');
-
-                    for (var i = 0; i < lista.length; i++) {
-                        var tarjeta = crearTarjetaCarterita(lista[i]);
-                        tarjeta.style.display = visible ? 'flex' : 'none';
-                        grid.insertBefore(tarjeta, referencia);
-                    }
-                    for (var k = 0; k < viejas.length; k++) viejas[k].remove();
-                    if (typeof prepararBotonesCarrito === 'function') prepararBotonesCarrito();
-                })
-                .catch(function (e) {
-                    console.warn('No se pudo leer la hoja de carteritas:', e);
+                    console.warn('No se pudo leer INVENTARIO MAESTRO AO:', e);
+                    estadoHoja('No se pudo leer la hoja maestra (' + (e && e.message ? e.message : e) + '). Se muestra respaldo local.', true);
                 });
         }
 
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', function () {
-                cargarLenceria();
-                cargarCarteritas();
-            });
+            document.addEventListener('DOMContentLoaded', cargarInventarioMaestro);
         } else {
-            cargarLenceria();
-            cargarCarteritas();
+            cargarInventarioMaestro();
         }
     </script>
 
