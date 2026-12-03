@@ -202,6 +202,8 @@
       chevronLeft: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
       chevronRight: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
       archive: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`,
+      star: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      starOutline: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
     };
 
     /***************************************************************************
@@ -428,6 +430,53 @@
       return d.toLocaleDateString('es-EC', { day: '2-digit', month: 'short' }) + ' ' + time;
     }
 
+    function getTodayIsoLocal() {
+      const d = new Date();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function addDaysIsoLocal(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + Math.max(0, Math.round(Number(days) || 0)));
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function normalizeDateIso(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        const m = String(val.getMonth() + 1).padStart(2, '0');
+        const day = String(val.getDate()).padStart(2, '0');
+        return `${val.getFullYear()}-${m}-${day}`;
+      }
+      const s = String(val).trim();
+      if (!s) return '';
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+      const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      return '';
+    }
+
+    function getFeaturedInfo(destacadoHasta) {
+      const until = normalizeDateIso(destacadoHasta);
+      const today = getTodayIsoLocal();
+      if (!until || until < today) {
+        return { active: false, until: '', daysLeft: 0, shortDate: '' };
+      }
+      const [ty, tm, td] = today.split('-').map(Number);
+      const [uy, um, ud] = until.split('-').map(Number);
+      const tMs = Date.UTC(ty, tm - 1, td);
+      const uMs = Date.UTC(uy, um - 1, ud);
+      const daysLeft = Math.max(0, Math.round((uMs - tMs) / 86400000));
+      const dObj = new Date(uy, um - 1, ud);
+      const shortDate = dObj.toLocaleDateString('es-EC', { day: '2-digit', month: 'short' });
+      return { active: true, until, daysLeft, shortDate };
+    }
+
     function getBusinessInitials(name) {
       const parts = String(name || 'AO').trim().split(/\s+/).filter(Boolean);
       if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
@@ -601,6 +650,7 @@
         visible_web: visible,
         estado: String(raw.estado || 'Activo').trim() || 'Activo',
         ultima_actualizacion: String(raw.ultima_actualizacion || '').trim(),
+        destacado_hasta: normalizeDateIso(raw.destacado_hasta),
       };
     }
 
@@ -651,6 +701,7 @@
             photos: parsePhotoList(item.url_foto),
             visible_web: item.visible_web,
             estado: isArch ? 'Archivado' : 'Activo',
+            destacado_hasta: normalizeDateIso(item.destacado_hasta),
             variants: [],
             totalStock: 0,
             hasLowStock: false,
@@ -672,6 +723,8 @@
         }
         if (g.precio_oferta === '' && item.precio_oferta !== '') g.precio_oferta = item.precio_oferta;
         if (g.precio_costo === '' && item.precio_costo !== '') g.precio_costo = item.precio_costo;
+        const itemDest = normalizeDateIso(item.destacado_hasta);
+        if (itemDest && (!g.destacado_hasta || itemDest > g.destacado_hasta)) g.destacado_hasta = itemDest;
       }
 
       const groups = Array.from(map.values());
@@ -684,6 +737,7 @@
         g.activePrice = g.hasOffer ? g.precio_oferta : g.precio_venta;
         g.unitProfit = g.precio_costo !== '' ? g.activePrice - Number(g.precio_costo) : null;
         g.marginPct = g.unitProfit !== null && g.activePrice > 0 ? Math.round((g.unitProfit / g.activePrice) * 100) : null;
+        g.featured = getFeaturedInfo(g.destacado_hasta);
       }
       return groups;
     }
@@ -1144,6 +1198,7 @@
         if (ui.statusFilter === 'archived' && g.estado !== 'Archivado') return false;
         if (ui.selectedCategory !== 'Todas' && g.categoria !== ui.selectedCategory) return false;
         if (ui.statusFilter === 'in_stock' && g.totalStock <= 0) return false;
+        if (ui.statusFilter === 'featured' && !g.featured.active) return false;
         if (ui.statusFilter === 'low' && !g.hasLowStock) return false;
         if (ui.statusFilter === 'out' && !g.hasOutVariant) return false;
 
@@ -1159,6 +1214,7 @@
       const categories = ['Todas', ...getAllCategories()];
       const statuses = [
         { id: 'all', label: 'Todos' },
+        { id: 'featured', label: '⭐ Destacados' },
         { id: 'in_stock', label: 'Con stock' },
         { id: 'low', label: 'Stock bajo' },
         { id: 'out', label: 'Agotados' },
@@ -1258,6 +1314,7 @@
                   <div>
                     <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-brand-soft dark:bg-[#321F29] mb-2 flex items-center justify-center">
                       ${g.photos.length ? `<img src="${escapeHtml(g.photos[0])}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : `<span class="text-xs font-extrabold font-mono" style="color: var(--brand-color);">${escapeHtml(g.codigo_base)}</span>`}
+                      ${g.featured.active ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-lg bg-amber-500 text-white text-[9px] font-extrabold shadow-xs">⭐ ${g.featured.daysLeft}d</span>` : ''}
                       <button type="button" onclick="openDetailModal('${escapeHtml(g.groupKey)}', 'edit', event)" class="absolute top-1.5 right-1.5 px-2 py-1 rounded-lg bg-white/90 dark:bg-surface-dark/90 text-[10px] font-bold shadow-xs flex items-center gap-1" style="color: var(--brand-color);">
                         ${ICONS.edit}<span>Editar</span>
                       </button>
@@ -1318,6 +1375,7 @@
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="text-sm font-extrabold font-mono text-slate-900 dark:text-white truncate">${escapeHtml(g.codigo_base)}</span>
                         <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-soft dark:bg-[#35212B] shrink-0" style="color: var(--brand-color);">${escapeHtml(g.categoria)}</span>
+                        ${g.featured.active ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 shrink-0" title="Destacado hasta ${escapeHtml(g.featured.until)}">⭐ Destacado</span>` : ''}
                       </div>
                       <button type="button" onclick="openDetailModal('${escapeHtml(g.groupKey)}', 'edit', event)" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-brand-soft dark:bg-[#35212B] inline-flex items-center gap-1 shrink-0 active:scale-95" style="color: var(--brand-color);">
                         ${ICONS.edit}<span>Editar</span>
@@ -1536,6 +1594,54 @@
               </div>
             `).join('')}
           </div>
+        </div>
+
+        <!-- Destacados en página principal (3, 7 o 15 días) -->
+        <div class="bg-white dark:bg-surface-dark rounded-3xl p-4 border ${g.featured.active ? 'border-amber-300 dark:border-amber-700/70' : 'border-[#EFE2E7] dark:border-[#33232B]'} space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${g.featured.active ? 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400' : 'bg-slate-100 text-slate-400 dark:bg-[#2B1E25] dark:text-stone-400'}">
+                ${g.featured.active ? ICONS.star : ICONS.starOutline}
+              </span>
+              <div>
+                <p class="text-xs font-extrabold text-slate-900 dark:text-white">Destacados en página principal</p>
+                <p class="text-[11px] ${g.featured.active ? 'font-bold text-amber-700 dark:text-amber-300' : 'text-slate-400'}">
+                  ${g.featured.active
+                    ? `Activo hasta el ${escapeHtml(g.featured.shortDate)} (${g.featured.daysLeft === 0 ? 'vence hoy' : 'quedan ' + g.featured.daysLeft + ' día' + (g.featured.daysLeft === 1 ? '' : 's')})`
+                    : 'No se muestra en Destacados'}
+                </p>
+              </div>
+            </div>
+            ${g.featured.active ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 shrink-0">Activo</span>` : ''}
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            ${[3, 7, 15].map(dias => `
+              <button
+                type="button"
+                onclick="setGroupFeaturedDays('${escapeHtml(g.groupKey)}', ${dias})"
+                class="py-2.5 px-2 rounded-xl text-xs font-extrabold transition active:scale-95 border ${g.featured.active && g.featured.daysLeft === dias ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-amber-50/80 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60 hover:bg-amber-100'}"
+              >
+                ⭐ ${dias} días
+              </button>
+            `).join('')}
+          </div>
+
+          ${g.featured.active ? `
+            <button
+              type="button"
+              onclick="setGroupFeaturedDays('${escapeHtml(g.groupKey)}', 0)"
+              class="w-full py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-[#2B1E25] text-slate-600 dark:text-stone-300 active:scale-[0.98] transition"
+            >
+              Quitar de Destacados ahora
+            </button>
+          ` : ''}
+
+          ${(g.totalStock <= 0 || !g.visible_web || g.estado === 'Archivado') ? `
+            <p class="text-[10px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-2.5 py-1.5 rounded-xl">
+              Nota: en el catálogo web solo aparecerá mientras tenga stock, esté activo y visible en web.
+            </p>
+          ` : ''}
         </div>
 
         <button type="button" onclick="copyWhatsAppCard('${escapeHtml(g.groupKey)}')" style="background-color: var(--brand-color);" class="w-full py-3.5 rounded-2xl text-white text-xs font-extrabold shadow-soft flex items-center justify-center gap-2 active:scale-[0.98]">
@@ -2016,6 +2122,7 @@
           visible_web: g.visible_web,
           estado: 'Activo',
           ultima_actualizacion: today,
+          destacado_hasta: g.destacado_hasta || '',
         });
         state.items.push(newVar);
       }
@@ -2041,6 +2148,42 @@
           note: 'Nuevas tallas añadidas al artículo',
         },
         successMsg: `Talla(s) ${addedNames} añadida(s) a ${g.codigo_base}.`,
+      });
+    }
+
+    async function setGroupFeaturedDays(groupKey, days) {
+      const g = buildProductGroups(true).find(x => x.groupKey === groupKey);
+      if (!g) return;
+
+      const dNum = Math.max(0, Math.round(Number(days) || 0));
+      const newDate = dNum > 0 ? addDaysIsoLocal(dNum) : '';
+      const today = getTodayIsoLocal();
+
+      for (const it of state.items) {
+        if (it.codigo_base.toUpperCase() === g.codigo_base.toUpperCase() && normalizeColorKey(it.color) === g.colorKey) {
+          it.destacado_hasta = newDate;
+          it.ultima_actualizacion = today;
+        }
+      }
+
+      const labelProd = `${g.codigo_base}${g.color ? ' (' + g.color + ')' : ''}`;
+      await dispatchMutation({
+        payload: {
+          accion: 'actualizar_destacado',
+          codigo_base: g.codigo_base,
+          color: g.colorRaw,
+          dias: dNum,
+          destacado_hasta: newDate,
+        },
+        movMeta: {
+          type: 'edit',
+          label: dNum > 0 ? `⭐ Destacado ${labelProd}` : `Quitado de Destacados ${labelProd}`,
+          qtyText: dNum > 0 ? `${dNum} días` : 'Quitado',
+          note: dNum > 0 ? `Visible hasta ${newDate}` : 'Removido manualmente',
+        },
+        successMsg: dNum > 0
+          ? `${g.codigo_base} destacado por ${dNum} días (hasta ${newDate}).`
+          : `${g.codigo_base} quitado de Destacados.`,
       });
     }
 
@@ -2680,7 +2823,7 @@
     }
 
     function exportLocalCSV() {
-      const headers = ['id_variante','codigo_base','categoria','nombre','color','talla','medidas','stock','stock_minimo','precio_costo','precio_venta','precio_oferta','url_foto','visible_web','estado','ultima_actualizacion'];
+      const headers = ['id_variante','codigo_base','categoria','nombre','color','talla','medidas','stock','stock_minimo','precio_costo','precio_venta','precio_oferta','url_foto','visible_web','estado','ultima_actualizacion','destacado_hasta'];
       const rows = state.items.map(it => headers.map(h => `"${String(it[h] ?? '').replace(/"/g, '""')}"`).join(','));
       const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);

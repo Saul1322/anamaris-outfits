@@ -29,6 +29,10 @@
             letter-spacing: 0.05em;
             margin: -4px 0 10px;
         }
+        /* Detalles/medidas (ej. Carteritas) solo se muestran al abrir el modal de detalle */
+        .product-card .product-desc {
+            display: none !important;
+        }
     </style>
     <script>
         /* Aviso visible si algo falla (ayuda a encontrar errores en el celular) */
@@ -86,20 +90,168 @@
             if (elemento) { elemento.style.display = valor; }
         }
 
+        /* Fecha local en formato YYYY-MM-DD para comparar vigencia de Destacados */
+        function fechaHoyLocal() {
+            var d = new Date();
+            var m = ('0' + (d.getMonth() + 1)).slice(-2);
+            var day = ('0' + d.getDate()).slice(-2);
+            return d.getFullYear() + '-' + m + '-' + day;
+        }
+
+        function normalizarFechaDestacado(valor) {
+            var s = String(valor || '').trim();
+            if (!s) return '';
+            var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (iso) return iso[1] + '-' + iso[2] + '-' + iso[3];
+            var dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (dmy) return dmy[3] + '-' + ('0' + dmy[2]).slice(-2) + '-' + ('0' + dmy[1]).slice(-2);
+            return '';
+        }
+
+        function esDestacadoVigente(valor) {
+            var f = normalizarFechaDestacado(valor);
+            return Boolean(f && f >= fechaHoyLocal());
+        }
+
+        /* Oculta automaticamente las categorias sin articulos y muestra las que tengan al menos 1 */
+        function actualizarCategoriasDisponibles() {
+            var productos = document.querySelectorAll('.product-card');
+            var disponibles = {};
+
+            for (var i = 0; i < productos.length; i++) {
+                var slug = productos[i].getAttribute('data-category');
+                if (!slug) continue;
+                if (!disponibles[slug]) {
+                    var catEl = productos[i].querySelector('.product-category');
+                    var nombre = (catEl && catEl.textContent.trim()) ? catEl.textContent.trim() : slug;
+                    disponibles[slug] = nombre;
+                }
+            }
+
+            var menuLinks = document.querySelector('.side-menu-links');
+            var homeLista = document.querySelector('.cat-lista');
+
+            /* 1) Mostrar / ocultar botones existentes en el menu lateral */
+            var botonesMenu = document.querySelectorAll('.side-menu-links .cat-link[data-cat]');
+            var enMenu = {};
+            for (var m = 0; m < botonesMenu.length; m++) {
+                var cSlug = botonesMenu[m].getAttribute('data-cat');
+                enMenu[cSlug] = true;
+                botonesMenu[m].style.display = disponibles[cSlug] ? '' : 'none';
+            }
+
+            /* 2) Mostrar / ocultar botones existentes en "Explora por categoria" */
+            var botonesHome = document.querySelectorAll('#homeCategorias .cat-fila[data-cat]');
+            var enHome = {};
+            for (var h = 0; h < botonesHome.length; h++) {
+                var hSlug = botonesHome[h].getAttribute('data-cat');
+                enHome[hSlug] = true;
+                botonesHome[h].style.display = disponibles[hSlug] ? '' : 'none';
+            }
+
+            /* 3) Si se agrega una categoria nueva desde la webapp, crear sus botones automaticamente */
+            var slugsActivos = Object.keys(disponibles);
+            for (var s = 0; s < slugsActivos.length; s++) {
+                var sl = slugsActivos[s];
+                var nom = disponibles[sl];
+
+                if (!enMenu[sl] && menuLinks) {
+                    var btnM = document.createElement('button');
+                    btnM.type = 'button';
+                    btnM.className = 'cat-link';
+                    btnM.setAttribute('data-cat', sl);
+                    btnM.textContent = nom;
+                    (function (slugCopy, nomCopy) {
+                        btnM.onclick = function () { cambiarVista(slugCopy, nomCopy, this); };
+                    })(sl, nom);
+                    menuLinks.appendChild(btnM);
+                }
+
+                if (!enHome[sl] && homeLista) {
+                    var btnH = document.createElement('button');
+                    btnH.type = 'button';
+                    btnH.className = 'cat-fila';
+                    btnH.setAttribute('data-cat', sl);
+                    btnH.innerHTML =
+                        '<span class="cat-icono"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>' +
+                        '<span class="cat-nombre">' + escapar(nom) + '</span>' +
+                        '<span class="cat-flecha" aria-hidden="true">›</span>';
+                    (function (slugCopy, nomCopy) {
+                        btnH.onclick = function () { cambiarVista(slugCopy, nomCopy, null); };
+                    })(sl, nom);
+                    homeLista.appendChild(btnH);
+                }
+            }
+
+            /* Ocultar el bloque de categorias en inicio solo si no hay ninguna disponible */
+            var secCats = document.getElementById('homeCategorias');
+            if (secCats) {
+                secCats.style.display = slugsActivos.length > 0 ? '' : 'none';
+            }
+
+            /* Si la categoria actual quedo vacia tras sincronizar, volver al inicio */
+            if (window.categoriaActual && window.categoriaActual !== 'inicio' && !disponibles[window.categoriaActual]) {
+                irInicio();
+            }
+        }
+
+        function aplicarVisibilidadCatalogo(categoria, nombreCategoria) {
+            var seccionInicio = document.getElementById('seccionInicio');
+            var seccionRedes = document.getElementById('seccionRedes');
+            var seccionCatalogo = document.getElementById('seccionCatalogo');
+            var titulo = document.getElementById('tituloCategoria');
+            var cuadricula = document.querySelector('.catalog-grid');
+            var productos = document.querySelectorAll('.product-card');
+
+            if (categoria === 'inicio') {
+                mostrar(seccionInicio, 'block');
+                mostrar(seccionRedes, 'block');
+
+                var destacadosVisibles = 0;
+                for (var j = 0; j < productos.length; j++) {
+                    var esDest = productos[j].getAttribute('data-destacado') === 'true' && !productos[j].classList.contains('agotado');
+                    productos[j].style.display = esDest ? 'flex' : 'none';
+                    if (esDest) destacadosVisibles++;
+                }
+
+                if (destacadosVisibles > 0) {
+                    mostrar(seccionCatalogo, 'block');
+                    if (titulo) titulo.textContent = 'Destacados';
+                    if (cuadricula) {
+                        if (destacadosVisibles === 1) cuadricula.classList.add('vista-inicio');
+                        else cuadricula.classList.remove('vista-inicio');
+                    }
+                } else {
+                    /* Sin productos destacados vigentes: ocultar completamente la seccion Destacados */
+                    mostrar(seccionCatalogo, 'none');
+                }
+            } else {
+                mostrar(seccionInicio, 'none');
+                mostrar(seccionRedes, 'none');
+                mostrar(seccionCatalogo, 'block');
+                if (cuadricula) cuadricula.classList.remove('vista-inicio');
+                if (titulo && nombreCategoria) titulo.textContent = 'Categoría: ' + nombreCategoria;
+                for (var k = 0; k < productos.length; k++) {
+                    if (productos[k].getAttribute('data-category') === categoria) {
+                        productos[k].style.display = 'flex';
+                    } else {
+                        productos[k].style.display = 'none';
+                    }
+                }
+            }
+        }
+
         function cambiarVista(categoria, nombreCategoria, botonPresionado) {
             window.categoriaActual = categoria;
-            var cuadricula = document.querySelector('.catalog-grid');
-            if (cuadricula) {
-                if (categoria === 'inicio') cuadricula.classList.add('vista-inicio');
-                else cuadricula.classList.remove('vista-inicio');
-            }
             var botones = document.querySelectorAll('.cat-link');
             for (var i = 0; i < botones.length; i++) {
                 botones[i].classList.remove('active');
             }
             if (!botonPresionado) {
                 for (var b = 0; b < botones.length; b++) {
-                    if ((botones[b].getAttribute('onclick') || '').indexOf("cambiarVista('" + categoria + "'") !== -1) {
+                    var attrCat = botones[b].getAttribute('data-cat');
+                    if ((categoria === 'inicio' && !attrCat) || attrCat === categoria ||
+                        (botones[b].getAttribute('onclick') || '').indexOf("cambiarVista('" + categoria + "'") !== -1) {
                         botonPresionado = botones[b];
                         break;
                     }
@@ -109,40 +261,15 @@
                 botonPresionado.classList.add('active');
             }
 
-            var seccionInicio = document.getElementById('seccionInicio');
-            var seccionRedes = document.getElementById('seccionRedes');
-            var titulo = document.getElementById('tituloCategoria');
-            var productos = document.querySelectorAll('.product-card');
-
-            if (categoria === 'inicio') {
-                mostrar(seccionInicio, 'block');
-                mostrar(seccionRedes, 'block');
-                if (titulo) titulo.textContent = 'Destacados';
-                for (var j = 0; j < productos.length; j++) {
-                    productos[j].style.display = (j === 0) ? 'flex' : 'none';
-                }
-            } else {
-                mostrar(seccionInicio, 'none');
-                mostrar(seccionRedes, 'none');
-                if (titulo) titulo.textContent = 'Categoría: ' + nombreCategoria;
-                for (var k = 0; k < productos.length; k++) {
-                    if (productos[k].getAttribute('data-category') === categoria) {
-                        productos[k].style.display = 'flex';
-                    } else {
-                        productos[k].style.display = 'none';
-                    }
-                }
-            }
+            aplicarVisibilidadCatalogo(categoria, nombreCategoria);
 
             cerrarMenu();
             window.scrollTo(0, 0);
         }
 
         window.onload = function() {
-            var productos = document.querySelectorAll('.product-card');
-            for (var i = 0; i < productos.length; i++) {
-                productos[i].style.display = (i === 0) ? 'flex' : 'none';
-            }
+            actualizarCategoriasDisponibles();
+            aplicarVisibilidadCatalogo(window.categoriaActual || 'inicio');
         };
 
         window.abrirMenu = abrirMenu;
@@ -650,11 +777,11 @@
         </div>
         <nav class="side-menu-links">
             <button type="button" class="cat-link active" onclick="cambiarVista('inicio', 'Página Principal', this)">🏠 Página Principal</button>
-            <button type="button" class="cat-link" onclick="cambiarVista('mujer', 'Mujer', this)">Mujer</button>
-            <button type="button" class="cat-link" onclick="cambiarVista('carteritas', 'Carteritas', this)">Carteritas</button>
-            <button type="button" class="cat-link" onclick="cambiarVista('lenceria', 'Lencería', this)">Lencería</button>
-            <button type="button" class="cat-link" onclick="cambiarVista('bebe', 'Bebé', this)">Bebé</button>
-            <button type="button" class="cat-link" onclick="cambiarVista('nina', 'Niña', this)">Niña</button>
+            <button type="button" class="cat-link" data-cat="mujer" style="display:none" onclick="cambiarVista('mujer', 'Mujer', this)">Mujer</button>
+            <button type="button" class="cat-link" data-cat="carteritas" onclick="cambiarVista('carteritas', 'Carteritas', this)">Carteritas</button>
+            <button type="button" class="cat-link" data-cat="lenceria" onclick="cambiarVista('lenceria', 'Lencería', this)">Lencería</button>
+            <button type="button" class="cat-link" data-cat="bebe" style="display:none" onclick="cambiarVista('bebe', 'Bebé', this)">Bebé</button>
+            <button type="button" class="cat-link" data-cat="nina" style="display:none" onclick="cambiarVista('nina', 'Niña', this)">Niña</button>
         </nav>
     </aside>
 
@@ -681,27 +808,27 @@
             <div class="container">
                 <h2 class="section-title">Explora por categoría</h2>
                 <div class="cat-lista">
-                    <button type="button" class="cat-fila" onclick="cambiarVista('mujer', 'Mujer', null)">
+                    <button type="button" class="cat-fila" data-cat="mujer" style="display:none" onclick="cambiarVista('mujer', 'Mujer', null)">
                         <span class="cat-icono"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3l1.2 5L7 21h10l-3.2-13L15 3"/><path d="M10.2 8h3.6"/></svg></span>
                         <span class="cat-nombre">Mujer</span>
                         <span class="cat-flecha" aria-hidden="true">›</span>
                     </button>
-                    <button type="button" class="cat-fila" onclick="cambiarVista('carteritas', 'Carteritas', null)">
+                    <button type="button" class="cat-fila" data-cat="carteritas" onclick="cambiarVista('carteritas', 'Carteritas', null)">
                         <span class="cat-icono"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l1.5 11a1 1 0 0 1-1 1.1H4.5a1 1 0 0 1-1-1.1z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg></span>
                         <span class="cat-nombre">Carteritas</span>
                         <span class="cat-flecha" aria-hidden="true">›</span>
                     </button>
-                    <button type="button" class="cat-fila" onclick="cambiarVista('lenceria', 'Lencería', null)">
+                    <button type="button" class="cat-fila" data-cat="lenceria" onclick="cambiarVista('lenceria', 'Lencería', null)">
                         <span class="cat-icono"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3L7.5 9"/><path d="M17.5 3L16.5 9"/><path d="M3.5 10c0 5.5 2.5 9 5.5 9 1.8 0 3-1.6 3-4 0 2.4 1.2 4 3 4 3 0 5.5-3.5 5.5-9-2 1.6-4.2 1.6-6 .4-.9.5-1.6.6-2.5.6s-1.6-.1-2.5-.6c-1.8 1.2-4 1.2-6-.4z"/></svg></span>
                         <span class="cat-nombre">Lencería</span>
                         <span class="cat-flecha" aria-hidden="true">›</span>
                     </button>
-                    <button type="button" class="cat-fila" onclick="cambiarVista('bebe', 'Bebé', null)">
+                    <button type="button" class="cat-fila" data-cat="bebe" style="display:none" onclick="cambiarVista('bebe', 'Bebé', null)">
                         <span class="cat-icono"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5h4v2.5h-4z"/><path d="M9 5h6l1 3v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8z"/><path d="M8 12h3M8 15.5h3"/></svg></span>
                         <span class="cat-nombre">Bebé</span>
                         <span class="cat-flecha" aria-hidden="true">›</span>
                     </button>
-                    <button type="button" class="cat-fila" onclick="cambiarVista('nina', 'Niña', null)">
+                    <button type="button" class="cat-fila" data-cat="nina" style="display:none" onclick="cambiarVista('nina', 'Niña', null)">
                         <span class="cat-icono"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12C9 7.5 4.5 7 3.5 10s2.5 6 8.5 2c6 4 9.5 1 8.5-2S15 7.5 12 12z"/><path d="M12 12l-2.2 7M12 12l2.2 7"/></svg></span>
                         <span class="cat-nombre">Niña</span>
                         <span class="cat-flecha" aria-hidden="true">›</span>
@@ -712,32 +839,10 @@
     </div>
 
     <!-- Contenedor del Catálogo -->
-    <main class="container catalog-section">
+    <main class="container catalog-section" id="seccionCatalogo" style="display:none">
         <h2 class="section-title" id="tituloCategoria">Destacados</h2>
 
         <div class="catalog-grid vista-inicio">
-
-            <!-- Producto Ejemplo: Categoría Mujer -->
-            <article class="product-card" data-category="mujer">
-                <div class="product-image">
-                    <span class="badge">Nuevo</span>
-                    <img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80" alt="Vestido Midi Rose">
-                </div>
-                <div class="product-info">
-                    <span class="product-category">Mujer</span>
-                    <h3 class="product-title">Vestido Midi Rose</h3>
-                    <div class="product-sizes">
-                        <span class="size-label">Tallas:</span>
-                        <span class="size-tag">S</span>
-                        <span class="size-tag">M</span>
-                        <span class="size-tag">L</span>
-                    </div>
-                    <div class="product-footer">
-                        <span class="product-price">$25.00</span>
-                        <a href="https://wa.me/593998585475?text=¡Hola!%20Quiero%20más%20información" target="_blank" class="btn-buy">Lo quiero</a>
-                    </div>
-                </div>
-            </article>
 
             <!-- Carteritas: 23 modelos del inventario (Hoja 2) -->
             <article class="product-card" data-category="carteritas" data-descripcion="Alto:18cm Ancho:19cm Profundidad:9cm">
@@ -1373,50 +1478,6 @@
                 </div>
             </article>
 
-            <!-- Producto Ejemplo: Categoría Bebé -->
-            <article class="product-card" data-category="bebe">
-                <div class="product-image">
-                    <span class="badge">Nuevo</span>
-                    <img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80" alt="Vestido Midi Rose">
-                </div>
-                <div class="product-info">
-                    <span class="product-category">Bebé</span>
-                    <h3 class="product-title">Vestido Midi Rose</h3>
-                    <div class="product-sizes">
-                        <span class="size-label">Tallas:</span>
-                        <span class="size-tag">S</span>
-                        <span class="size-tag">M</span>
-                        <span class="size-tag">L</span>
-                    </div>
-                    <div class="product-footer">
-                        <span class="product-price">$25.00</span>
-                        <a href="https://wa.me/593998585475?text=¡Hola!%20Quiero%20más%20información" target="_blank" class="btn-buy">Lo quiero</a>
-                    </div>
-                </div>
-            </article>
-
-            <!-- Producto Ejemplo: Categoría Niña -->
-            <article class="product-card" data-category="nina">
-                <div class="product-image">
-                    <span class="badge">Nuevo</span>
-                    <img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80" alt="Vestido Midi Rose">
-                </div>
-                <div class="product-info">
-                    <span class="product-category">Niña</span>
-                    <h3 class="product-title">Vestido Midi Rose</h3>
-                    <div class="product-sizes">
-                        <span class="size-label">Tallas:</span>
-                        <span class="size-tag">S</span>
-                        <span class="size-tag">M</span>
-                        <span class="size-tag">L</span>
-                    </div>
-                    <div class="product-footer">
-                        <span class="product-price">$25.00</span>
-                        <a href="https://wa.me/593998585475?text=¡Hola!%20Quiero%20más%20información" target="_blank" class="btn-buy">Lo quiero</a>
-                    </div>
-                </div>
-            </article>
-
         </div>
     </main>
 
@@ -1714,6 +1775,7 @@
                 var precioOferta = leerPrecio(val(f, ['precio_oferta']));
                 var fotos = extraerListaFotos(val(f, ['url_foto', 'foto']));
                 var hex = val(f, ['hex', 'color_hex', 'tono']);
+                var destacadoHasta = normalizarFechaDestacado(val(f, ['destacado_hasta', 'destacado']));
 
                 var claveProd = catSlug + '::' + codigoBase.toUpperCase();
                 if (!porProducto[claveProd]) {
@@ -1743,7 +1805,8 @@
                         total: 0,
                         precio: precioVenta,
                         precioOferta: precioOferta,
-                        fotos: fotos
+                        fotos: fotos,
+                        destacadoHasta: destacadoHasta
                     };
                     prod.porColor[claveColor] = nuevaVar;
                     prod.variantesOrden.push(nuevaVar);
@@ -1767,6 +1830,9 @@
                 if (vObj.precioOferta === null && precioOferta !== null) vObj.precioOferta = precioOferta;
                 if (!vObj.descripcion && descripcion) vObj.descripcion = descripcion;
                 if (!vObj.fotos.length && fotos.length) vObj.fotos = fotos;
+                if (destacadoHasta && (!vObj.destacadoHasta || destacadoHasta > vObj.destacadoHasta)) {
+                    vObj.destacadoHasta = destacadoHasta;
+                }
             }
 
             /* Filtrar agotados si el usuario desactivó MOSTRAR_AGOTADOS */
@@ -1789,10 +1855,12 @@
             card._activa = idx;
 
             var agotado = p.total === 0;
+            var esDestacado = !agotado && esDestacadoVigente(p.destacadoHasta);
             card.className = 'product-card' + (agotado ? ' agotado' : '');
             card.setAttribute('data-category', p.catSlug);
             card.setAttribute('data-codigo', p.codigo);
             card.setAttribute('data-descripcion', p.descripcion || '');
+            card.setAttribute('data-destacado', esDestacado ? 'true' : 'false');
 
             var cuantos = variantes.length;
             var fotoBase = cuantos > 1 ? p.codigo + '_' + (idx + 1) : p.codigo;
@@ -1808,7 +1876,8 @@
 
             var etiqueta = agotado ? '<span class="badge badge-agotado">Agotado</span>'
                          : (p.total === 1 ? '<span class="badge">Última unidad</span>'
-                         : (hayOferta ? '<span class="badge">Oferta</span>' : ''));
+                         : (hayOferta ? '<span class="badge">Oferta</span>'
+                         : (esDestacado ? '<span class="badge">Destacado</span>' : '')));
 
             var tallasHTML = '';
             if (p.tallas.length) {
@@ -1820,7 +1889,8 @@
                 tallasHTML += '</div>';
             }
 
-            var descHTML = p.descripcion ? '<p class="product-desc">' + escapar(p.descripcion) + '</p>' : '';
+            /* Detalles/medidas se conservan en data-descripcion para mostrarse solo al abrir el detalle */
+            var descHTML = '';
             var coloresHTML = htmlColores(variantes, idx);
 
             var refMensaje = (p.titulo !== p.codigo) ? (p.titulo + ' (' + p.codigo + ')') : p.codigo;
@@ -1851,24 +1921,26 @@
         function crearTarjetaProducto(variantes) {
             var card = document.createElement('article');
             card._variantes = variantes;
-            var activa = 0;
-            for (var i = 0; i < variantes.length; i++) {
-                if (variantes[i].total > 0) { activa = i; break; }
+            var activa = -1;
+            for (var d = 0; d < variantes.length; d++) {
+                if (variantes[d].total > 0 && esDestacadoVigente(variantes[d].destacadoHasta)) {
+                    activa = d;
+                    break;
+                }
+            }
+            if (activa === -1) {
+                activa = 0;
+                for (var i = 0; i < variantes.length; i++) {
+                    if (variantes[i].total > 0) { activa = i; break; }
+                }
             }
             pintarVariante(card, activa);
             return card;
         }
 
         function aplicarVisibilidadActual() {
-            var productos = document.querySelectorAll('.product-card');
-            var actual = window.categoriaActual || 'inicio';
-            for (var i = 0; i < productos.length; i++) {
-                if (actual === 'inicio') {
-                    productos[i].style.display = (i === 0) ? 'flex' : 'none';
-                } else {
-                    productos[i].style.display = (productos[i].getAttribute('data-category') === actual) ? 'flex' : 'none';
-                }
-            }
+            actualizarCategoriasDisponibles();
+            aplicarVisibilidadCatalogo(window.categoriaActual || 'inicio');
         }
 
         function estadoHoja(texto, esError) {
@@ -1906,31 +1978,18 @@
                     var grid = document.querySelector('.catalog-grid');
                     if (!grid) return;
 
-                    /* Agrupar tarjetas nuevas por categoría para reemplazar solo las categorías presentes en la hoja */
-                    var porCategoria = {};
+                    /* Reemplazar el catalogo completo con el inventario real de la hoja para que categorias vacias se oculten solas */
                     var ordenCats = [];
+                    var vistasCat = {};
+                    grid.innerHTML = '';
+
                     for (var i = 0; i < grupos.length; i++) {
                         var catSlug = grupos[i][0].catSlug;
-                        if (!porCategoria[catSlug]) {
-                            porCategoria[catSlug] = [];
+                        if (!vistasCat[catSlug]) {
+                            vistasCat[catSlug] = true;
                             ordenCats.push(catSlug);
                         }
-                        porCategoria[catSlug].push(grupos[i]);
-                    }
-
-                    for (var c = 0; c < ordenCats.length; c++) {
-                        var slug = ordenCats[c];
-                        var viejas = grid.querySelectorAll('.product-card[data-category="' + slug + '"]');
-                        var referencia = viejas.length ? viejas[0] : null;
-                        var listaCat = porCategoria[slug];
-
-                        for (var j = 0; j < listaCat.length; j++) {
-                            var tarjeta = crearTarjetaProducto(listaCat[j]);
-                            grid.insertBefore(tarjeta, referencia);
-                        }
-                        for (var k = 0; k < viejas.length; k++) {
-                            viejas[k].remove();
-                        }
+                        grid.appendChild(crearTarjetaProducto(grupos[i]));
                     }
 
                     aplicarVisibilidadActual();
