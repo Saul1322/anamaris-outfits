@@ -5,12 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Gestor de Inventario AO — v2</title>
 
+  <!-- Ícono de pestaña y pantalla de inicio (Logo del negocio) -->
+  <link rel="icon" type="image/jpeg" href="1001170987.jpg" />
+  <link rel="shortcut icon" type="image/jpeg" href="1001170987.jpg" />
+  <link rel="apple-touch-icon" href="1001170987.jpg" />
+
   <!-- Meta tags PWA para Safari iOS y Android -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Inventario AO" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#4A2C3A" id="meta-theme-color" />
+  <meta name="theme-color" content="#FFE4EB" id="meta-theme-color" />
 
   <!-- Tipografías Plus Jakarta Sans e Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -273,7 +278,7 @@
           currency: '$',
           brandColor: '#4A2C3A',
           darkMode: false,
-          phone: '+593 99 872 4301',
+          phone: '593998585475',
         },
         customCategories: [],
         items: getDemoItems(),
@@ -470,7 +475,7 @@
       document.documentElement.style.setProperty('--brand-ring', `rgba(${r}, ${g}, ${b}, 0.34)`);
 
       const meta = document.getElementById('meta-theme-color');
-      if (meta) meta.setAttribute('content', state.business.darkMode ? '#140E11' : brand);
+      if (meta) meta.setAttribute('content', state.business.darkMode ? '#140E11' : '#FFE4EB');
       document.documentElement.classList.toggle('dark', Boolean(state.business.darkMode));
     }
 
@@ -758,9 +763,15 @@
       try {
         data = JSON.parse(text);
       } catch (e) {
-        throw new Error('Respuesta no válida del script. Verifica que sea una Aplicación Web pública.');
+        const parseErr = new Error('Respuesta no válida del script. Verifica que sea una Aplicación Web pública.');
+        parseErr.isServerError = true;
+        throw parseErr;
       }
-      if (!data || data.ok !== true) throw new Error(data?.error || 'Error en Google Apps Script.');
+      if (!data || data.ok !== true) {
+        const serverErr = new Error(data?.error || 'Error en Google Apps Script.');
+        serverErr.isServerError = true;
+        throw serverErr;
+      }
       return data;
     }
 
@@ -900,6 +911,17 @@
         showToast(successMsg);
         return { ok: true, res };
       } catch (err) {
+        // Si el servidor respondió explícitamente con { ok: false, error }, mostrar el error real y no encolar como offline
+        if (err && err.isServerError) {
+          console.error('Error devuelto por Apps Script:', err);
+          mov.status = 'error';
+          mov.note = (mov.note ? mov.note + ' · ' : '') + err.message;
+          saveState();
+          renderAll();
+          if (ui.detailGroupKey) renderDetailModal();
+          showToast(err.message, 'error');
+          return { ok: false, serverError: true };
+        }
         console.warn('Sin conexión, encolando:', err);
         enqueueOffline(payload, mov.id, movMeta.label);
         renderAll();
@@ -924,9 +946,19 @@
       const biz = state.business;
       const badge = getSyncBadge();
 
-      const logo = biz.logo
-        ? `<img src="${biz.logo}" alt="Logo" class="w-9 h-9 rounded-xl object-cover ring-2 ring-brand-soft shrink-0" />`
-        : `<div style="background-color: var(--brand-color);" class="w-9 h-9 rounded-xl text-white font-extrabold text-xs flex items-center justify-center shadow-xs shrink-0">${escapeHtml(getBusinessInitials(biz.name))}</div>`;
+      const logoSrc = biz.logo || '1001170987.jpg';
+      const initials = escapeHtml(getBusinessInitials(biz.name));
+      const logo = `
+        <div class="relative w-9 h-9 rounded-full overflow-hidden ring-2 ring-brand-soft shrink-0 flex items-center justify-center shadow-xs" style="background-color: var(--brand-color);">
+          <img
+            src="${escapeHtml(logoSrc)}"
+            alt="Logo ${escapeHtml(biz.name || "Anamari's Outfits")}"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          />
+          <span class="hidden text-white font-extrabold text-xs">${initials}</span>
+        </div>
+      `;
 
       top.innerHTML = `
         <button type="button" onclick="switchTab('connection')" class="flex items-center gap-2.5 min-w-0 text-left">
@@ -2116,6 +2148,10 @@
         ? `💰 *Oferta:* ${formatMoney(g.precio_oferta)} ~(antes ${formatMoney(g.precio_venta)})~`
         : `💰 *Precio:* ${formatMoney(g.precio_venta)}`
       );
+      if (state.business.phone) {
+        const cleanPhone = String(state.business.phone).replace(/[^0-9]/g, '');
+        lines.push(`📲 *Pedidos:* https://wa.me/${cleanPhone}`);
+      }
       if (copyToClipboard(lines.join('\n'))) showToast('Ficha copiada para WhatsApp.');
       else showToast('No se pudo copiar.', 'error');
     }
@@ -2448,7 +2484,9 @@
         ? `<span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">● Sincronizado</span>`
         : m.status === 'pending'
           ? `<span class="text-[10px] font-bold text-amber-600 dark:text-amber-400">● Pendiente</span>`
-          : `<span class="text-[10px] font-bold text-slate-400">● Demo</span>`;
+          : m.status === 'error'
+            ? `<span class="text-[10px] font-bold text-rose-600 dark:text-rose-400">● Error servidor</span>`
+            : `<span class="text-[10px] font-bold text-slate-400">● Demo</span>`;
       return `
         <div class="p-3.5 flex items-center justify-between gap-3">
           <div class="min-w-0 flex-1">

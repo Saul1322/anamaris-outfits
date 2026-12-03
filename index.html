@@ -4,7 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Anamari's Outfits | Catálogo</title>
+    <link rel="icon" type="image/jpeg" href="1001170987.jpg">
+    <link rel="shortcut icon" type="image/jpeg" href="1001170987.jpg">
+    <link rel="apple-touch-icon" href="1001170987.jpg">
+    <meta name="theme-color" content="#FFE4EB">
+    <meta property="og:title" content="Anamari's Outfits | Catálogo">
+    <meta property="og:description" content="Tu estilo, tu esencia, tu outfit. Moda & Accesorios.">
+    <meta property="og:image" content="1001170987.jpg">
     <link rel="stylesheet" href="styles.css">
+    <style>
+        .product-code {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: #9e7a89;
+            letter-spacing: 0.04em;
+            margin: -2px 0 6px;
+        }
+        .detalle-codigo {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #9e7a89;
+            letter-spacing: 0.05em;
+            margin: -4px 0 10px;
+        }
+    </style>
     <script>
         /* Aviso visible si algo falla (ayuda a encontrar errores en el celular) */
         window.onerror = function (mensaje, archivo, linea) {
@@ -209,13 +234,14 @@
             }
 
             var color = tarjeta.getAttribute('data-color-nombre') || '';
-            var id = categoria + '|' + titulo + '|' + color + '|' + talla;
+            var codigo = tarjeta.getAttribute('data-codigo') || '';
+            var id = categoria + '|' + (codigo || titulo) + '|' + color + '|' + talla;
             var encontrado = false;
             for (var i = 0; i < carrito.length; i++) {
                 if (carrito[i].id === id) { carrito[i].cantidad += 1; encontrado = true; break; }
             }
             if (!encontrado) {
-                carrito.push({ id: id, titulo: titulo, categoria: categoria, color: color, talla: talla, precio: precio,
+                carrito.push({ id: id, titulo: titulo, codigo: codigo, categoria: categoria, color: color, talla: talla, precio: precio,
                                img: imgEl ? imgEl.getAttribute('src') : '', cantidad: 1 });
             }
             guardarCarrito();
@@ -275,7 +301,8 @@
                 var it = carrito[i];
                 var sub = it.precio * it.cantidad;
                 total += sub; unidades += it.cantidad;
-                mensaje += '• ' + it.cantidad + ' x ' + it.titulo + (it.color ? ' - ' + it.color : '') + (it.talla ? ' - ' + it.talla : '') + ' (' + it.categoria + ') – ' + dinero(sub) + '\n';
+                var refCod = (it.codigo && it.titulo.toUpperCase() !== it.codigo.toUpperCase()) ? (' (' + it.codigo + ')') : '';
+                mensaje += '• ' + it.cantidad + ' x ' + it.titulo + refCod + (it.color ? ' - ' + it.color : '') + (it.talla ? ' - ' + it.talla : '') + ' (' + it.categoria + ') – ' + dinero(sub) + '\n';
                 html += '<div class="cart-item">' +
                     '<div class="cart-thumb">' + (it.img ? '<img src="' + escapar(it.img) + '" alt="">' : '') + '</div>' +
                     '<div class="cart-info">' +
@@ -496,6 +523,7 @@
                 '<div class="detalle-info">' +
                     '<span class="product-category">' + escapar(categoria) + '</span>' +
                     '<h3 class="detalle-titulo">' + escapar(titulo) + '</h3>' +
+                    ((tarjeta.getAttribute('data-codigo') && titulo.toUpperCase() !== tarjeta.getAttribute('data-codigo').toUpperCase()) ? '<span class="detalle-codigo">' + escapar(tarjeta.getAttribute('data-codigo')) + '</span>' : '') +
                     '<p class="detalle-desc">' + (desc ? escapar(desc) : 'Escríbenos por WhatsApp si quieres más detalles de este producto.') + '</p>' +
                     (coloresDetalle ? '<div class="detalle-colores"><span class="size-label">Color:</span>' + coloresDetalle + '</div>' : '') +
                     (tallasHTML ? '<div class="detalle-tallas" id="detalleTallas"><span class="size-label">Tallas:</span>' + tallasHTML + '</div>' : '') +
@@ -1810,6 +1838,7 @@
                 '<div class="product-info">' +
                 '<span class="product-category">' + escapar(p.catNombre) + '</span>' +
                 '<h3 class="product-title">' + escapar(p.titulo) + '</h3>' +
+                ((p.codigo && p.titulo.toUpperCase() !== p.codigo.toUpperCase()) ? '<span class="product-code">' + escapar(p.codigo) + '</span>' : '') +
                 (coloresHTML ? '<div class="product-colors"><span class="size-label">Color:</span>' + coloresHTML + '</div>' : '') +
                 descHTML +
                 tallasHTML +
