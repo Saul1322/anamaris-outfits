@@ -33,6 +33,217 @@
         .product-card .product-desc {
             display: none !important;
         }
+        /* Filtro de tallas en Lencería */
+        .filtro-tallas {
+            background: #ffffff;
+            border: 1px solid #f4d6e0;
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin: 0 auto 20px;
+            box-shadow: 0 4px 14px rgba(139, 45, 86, 0.06);
+        }
+        .filtro-tallas-cab {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .filtro-tallas-titulo {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #6d2647;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+        .filtro-tallas-resumen {
+            font-size: 0.78rem;
+            color: #8f6d7c;
+            font-weight: 500;
+        }
+        .filtro-tallas-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .filtro-chip {
+            appearance: none;
+            border: 1.5px solid #f0ccd8;
+            background: #fff7fa;
+            color: #6d2647;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+            line-height: 1.2;
+        }
+        .filtro-chip:hover {
+            border-color: #c8648f;
+            background: #ffe4eb;
+        }
+        .filtro-chip:active {
+            transform: scale(0.96);
+        }
+        .filtro-chip.activo {
+            background: #8b2d56;
+            border-color: #8b2d56;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(139, 45, 86, 0.25);
+        }
+        .filtro-vacio {
+            background: #ffffff;
+            border: 1px dashed #e7bdcb;
+            border-radius: 16px;
+            padding: 24px 16px;
+            text-align: center;
+            margin: 0 auto 20px;
+            color: #6d4c5b;
+            font-size: 0.92rem;
+        }
+        .filtro-vacio p {
+            margin: 0 0 12px;
+        }
+        /* Subcategorías dentro de una categoría (ej. Lencería: Todo | Prendas | Complementos) */
+        .filtro-subcategorias {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+        .subcat-chip {
+            appearance: none;
+            border: 1.5px solid #ecc6d4;
+            background: #ffffff;
+            color: #6d2647;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+            box-shadow: 0 2px 8px rgba(139, 45, 86, 0.05);
+        }
+        .subcat-chip:hover {
+            border-color: #c8648f;
+            background: #fff4f7;
+        }
+        .subcat-chip:active {
+            transform: scale(0.96);
+        }
+        .subcat-chip.activo {
+            background: #8b2d56;
+            border-color: #8b2d56;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(139, 45, 86, 0.25);
+        }
+        /* Sugerencias de complementos dentro de "Mi carrito" */
+        .cart-upsell {
+            margin: 16px 0 6px;
+            padding: 13px 12px;
+            border-radius: 16px;
+            background: #fff4f7;
+            border: 1px solid #f5d0dd;
+        }
+        .cart-upsell-title {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #5d213d;
+            margin: 0 0 10px;
+            line-height: 1.25;
+        }
+        .cart-upsell-track {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scroll-snap-type: x proximity;
+            -webkit-overflow-scrolling: touch;
+        }
+        .cart-upsell-track::-webkit-scrollbar {
+            height: 4px;
+        }
+        .cart-upsell-track::-webkit-scrollbar-thumb {
+            background: #e6b8c9;
+            border-radius: 999px;
+        }
+        .upsell-card {
+            flex: 0 0 124px;
+            background: #ffffff;
+            border: 1px solid #f2d5df;
+            border-radius: 13px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            scroll-snap-align: start;
+            box-shadow: 0 2px 8px rgba(139, 45, 86, 0.05);
+        }
+        .upsell-thumb {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 9px;
+            overflow: hidden;
+            background: #fdeef3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #8b2d56;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 4px;
+        }
+        .upsell-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 9px;
+        }
+        .upsell-name {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #4a2335;
+            line-height: 1.2;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 1.85em;
+            cursor: pointer;
+        }
+        .upsell-price {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #8b2d56;
+            line-height: 1;
+        }
+        .upsell-add {
+            margin-top: auto;
+            appearance: none;
+            border: none;
+            background: #8b2d56;
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 6px 8px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.15s ease, transform 0.12s ease;
+        }
+        .upsell-add:hover {
+            opacity: 0.92;
+        }
+        .upsell-add:active {
+            transform: scale(0.95);
+        }
     </style>
     <script>
         /* Aviso visible si algo falla (ayuda a encontrar errores en el celular) */
@@ -122,8 +333,10 @@
                 var slug = productos[i].getAttribute('data-category');
                 if (!slug) continue;
                 if (!disponibles[slug]) {
+                    var catAttr = productos[i].getAttribute('data-category-name');
                     var catEl = productos[i].querySelector('.product-category');
-                    var nombre = (catEl && catEl.textContent.trim()) ? catEl.textContent.trim() : slug;
+                    var nombre = (catAttr && catAttr.trim()) ? catAttr.trim()
+                               : ((catEl && catEl.textContent.trim()) ? catEl.textContent.trim() : slug);
                     disponibles[slug] = nombre;
                 }
             }
@@ -195,6 +408,241 @@
             }
         }
 
+        /* ---------- Subcategorías y Filtro de tallas ---------- */
+        window.subcategoriaActual = 'todas';
+        window.tallaFiltro = 'todas';
+
+        function coincideSubcategoria(tarjeta, subActiva) {
+            if (!subActiva || subActiva === 'todas') return true;
+            var subCard = tarjeta.getAttribute('data-subcategory') || '';
+            if (subActiva === 'base') return subCard === '';
+            return subCard === subActiva;
+        }
+
+        function obtenerSubcategorias(categoria) {
+            var tarjetas = document.querySelectorAll('.product-card[data-category="' + categoria + '"]');
+            var mapa = {}, orden = [], hayBase = false;
+            for (var i = 0; i < tarjetas.length; i++) {
+                var sub = tarjetas[i].getAttribute('data-subcategory') || '';
+                if (!sub) {
+                    hayBase = true;
+                } else if (!mapa[sub]) {
+                    mapa[sub] = tarjetas[i].getAttribute('data-subcategory-name') || sub;
+                    orden.push(sub);
+                }
+            }
+            return { hayBase: hayBase, orden: orden, nombres: mapa };
+        }
+
+        function dibujarSubcategorias(categoria) {
+            var box = document.getElementById('filtroSubcategorias');
+            if (!box) return;
+
+            if (!categoria || categoria === 'inicio') {
+                box.style.display = 'none';
+                box.innerHTML = '';
+                return;
+            }
+
+            var info = obtenerSubcategorias(categoria);
+            if (!info.orden.length) {
+                window.subcategoriaActual = 'todas';
+                box.style.display = 'none';
+                box.innerHTML = '';
+                return;
+            }
+
+            var actual = window.subcategoriaActual || 'todas';
+            if (actual !== 'todas' && actual !== 'base' && !info.nombres[actual]) {
+                actual = 'todas';
+                window.subcategoriaActual = 'todas';
+            }
+            if (actual === 'base' && !info.hayBase) {
+                actual = 'todas';
+                window.subcategoriaActual = 'todas';
+            }
+
+            var etiquetaBase = (categoria === 'lenceria' || categoria === 'mujer' || categoria === 'bebe' || categoria === 'nina')
+                ? 'Prendas' : 'Principales';
+
+            var html = '<button type="button" class="subcat-chip' + (actual === 'todas' ? ' activo' : '') +
+                       '" aria-pressed="' + (actual === 'todas' ? 'true' : 'false') +
+                       '" onclick="seleccionarSubcategoria(\'todas\')">Todo</button>';
+
+            if (info.hayBase) {
+                html += '<button type="button" class="subcat-chip' + (actual === 'base' ? ' activo' : '') +
+                        '" aria-pressed="' + (actual === 'base' ? 'true' : 'false') +
+                        '" onclick="seleccionarSubcategoria(\'base\')">' + etiquetaBase + '</button>';
+            }
+
+            for (var i = 0; i < info.orden.length; i++) {
+                var sl = info.orden[i];
+                var nom = info.nombres[sl];
+                var act = (actual === sl);
+                html += '<button type="button" class="subcat-chip' + (act ? ' activo' : '') +
+                        '" aria-pressed="' + (act ? 'true' : 'false') +
+                        '" onclick="seleccionarSubcategoria(\'' + escapar(sl) + '\')">' + escapar(nom) + '</button>';
+            }
+
+            box.innerHTML = html;
+            box.style.display = 'flex';
+        }
+
+        function seleccionarSubcategoria(subSlug) {
+            window.subcategoriaActual = String(subSlug || 'todas').trim() || 'todas';
+            window.tallaFiltro = 'todas';
+            aplicarVisibilidadCatalogo(window.categoriaActual || 'lenceria');
+        }
+
+        window.seleccionarSubcategoria = seleccionarSubcategoria;
+
+        function pesoOrdenTalla(talla) {
+            var t = String(talla || '').trim().toUpperCase();
+            var orden = { 'XXS': 1, 'XS': 2, 'S': 3, 'M': 4, 'L': 5, 'XL': 6, 'XXL': 7, '2XL': 7, '3XL': 8, 'XXXL': 8 };
+            if (orden[t]) return orden[t];
+            var num = parseInt(t, 10);
+            if (!isNaN(num)) return 20 + num;
+            return 100;
+        }
+
+        function varianteTieneTallaDisponible(v, tallaObjetivo) {
+            if (!v || !v.tallas) return false;
+            for (var i = 0; i < v.tallas.length; i++) {
+                if (String(v.tallas[i].talla || '').trim().toUpperCase() === tallaObjetivo && v.tallas[i].cantidad > 0) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function tarjetaTieneTallaDisponible(tarjeta, tallaObjetivo) {
+            if (tarjeta._variantes && tarjeta._variantes.length) {
+                var act = (typeof tarjeta._activa === 'number') ? tarjeta._activa : 0;
+                if (tarjeta._variantes[act] && varianteTieneTallaDisponible(tarjeta._variantes[act], tallaObjetivo)) {
+                    return { ok: true, idxVariante: act };
+                }
+                for (var i = 0; i < tarjeta._variantes.length; i++) {
+                    if (varianteTieneTallaDisponible(tarjeta._variantes[i], tallaObjetivo)) {
+                        return { ok: true, idxVariante: i };
+                    }
+                }
+                return { ok: false, idxVariante: -1 };
+            }
+            var tags = tarjeta.querySelectorAll('.size-tag:not(.sin-stock)');
+            for (var j = 0; j < tags.length; j++) {
+                if (tags[j].textContent.trim().toUpperCase() === tallaObjetivo) {
+                    return { ok: true, idxVariante: -1 };
+                }
+            }
+            return { ok: false, idxVariante: -1 };
+        }
+
+        function obtenerTallasDisponibles(categoria, subActiva) {
+            var tarjetas = document.querySelectorAll('.product-card[data-category="' + categoria + '"]');
+            var conteo = {};
+            for (var i = 0; i < tarjetas.length; i++) {
+                var t = tarjetas[i];
+                if (!coincideSubcategoria(t, subActiva)) continue;
+                var vistasEnTarjeta = {};
+                if (t._variantes && t._variantes.length) {
+                    for (var v = 0; v < t._variantes.length; v++) {
+                        var tallasVar = t._variantes[v].tallas || [];
+                        for (var k = 0; k < tallasVar.length; k++) {
+                            if (tallasVar[k].cantidad > 0) {
+                                var nom = String(tallasVar[k].talla || '').trim().toUpperCase();
+                                if (nom && !vistasEnTarjeta[nom]) {
+                                    vistasEnTarjeta[nom] = true;
+                                    conteo[nom] = (conteo[nom] || 0) + 1;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    var tags = t.querySelectorAll('.size-tag:not(.sin-stock)');
+                    for (var s = 0; s < tags.length; s++) {
+                        var nomTag = tags[s].textContent.trim().toUpperCase();
+                        if (nomTag && !vistasEnTarjeta[nomTag]) {
+                            vistasEnTarjeta[nomTag] = true;
+                            conteo[nomTag] = (conteo[nomTag] || 0) + 1;
+                        }
+                    }
+                }
+            }
+            var lista = Object.keys(conteo);
+            lista.sort(function (a, b) {
+                var diff = pesoOrdenTalla(a) - pesoOrdenTalla(b);
+                return diff !== 0 ? diff : a.localeCompare(b);
+            });
+            return lista;
+        }
+
+        function dibujarFiltroTallas(categoria, visibles, totalCat) {
+            var contenedor = document.getElementById('filtroTallas');
+            var vacio = document.getElementById('filtroVacio');
+            if (!contenedor) return;
+
+            if (categoria !== 'lenceria') {
+                contenedor.style.display = 'none';
+                if (vacio) vacio.style.display = 'none';
+                return;
+            }
+
+            var tallas = obtenerTallasDisponibles('lenceria', window.subcategoriaActual || 'todas');
+            if (!tallas.length) {
+                contenedor.style.display = 'none';
+                if (vacio) vacio.style.display = 'none';
+                return;
+            }
+
+            var actual = window.tallaFiltro || 'todas';
+            var resumen = actual === 'todas'
+                ? ('Mostrando ' + totalCat + (totalCat === 1 ? ' producto' : ' productos'))
+                : (visibles + (visibles === 1 ? ' disponible' : ' disponibles') + ' en talla ' + actual);
+
+            var chips = '<button type="button" class="filtro-chip' + (actual === 'todas' ? ' activo' : '') +
+                        '" aria-pressed="' + (actual === 'todas' ? 'true' : 'false') +
+                        '" onclick="filtrarPorTalla(\'todas\')">Todas</button>';
+
+            for (var i = 0; i < tallas.length; i++) {
+                var tl = tallas[i];
+                var act = (actual === tl);
+                chips += '<button type="button" class="filtro-chip' + (act ? ' activo' : '') +
+                         '" aria-pressed="' + (act ? 'true' : 'false') +
+                         '" onclick="filtrarPorTalla(\'' + escapar(tl) + '\')">' + escapar(tl) + '</button>';
+            }
+
+            contenedor.innerHTML =
+                '<div class="filtro-tallas-cab">' +
+                    '<span class="filtro-tallas-titulo">Filtrar por talla</span>' +
+                    '<span class="filtro-tallas-resumen">' + escapar(resumen) + '</span>' +
+                '</div>' +
+                '<div class="filtro-tallas-chips">' + chips + '</div>';
+            contenedor.style.display = 'block';
+
+            if (vacio) {
+                if (actual !== 'todas' && visibles === 0) {
+                    vacio.innerHTML = '<p>No hay prendas disponibles en talla <strong>' + escapar(actual) + '</strong> por el momento.</p>' +
+                                      '<button type="button" class="btn-primary" onclick="filtrarPorTalla(\'todas\')">Ver todas las tallas</button>';
+                    vacio.style.display = 'block';
+                } else {
+                    vacio.style.display = 'none';
+                }
+            }
+        }
+
+        function filtrarPorTalla(talla) {
+            var objetivo = String(talla || 'todas').trim();
+            if (objetivo !== 'todas') objetivo = objetivo.toUpperCase();
+            if (objetivo !== 'todas' && window.tallaFiltro === objetivo) {
+                window.tallaFiltro = 'todas';
+            } else {
+                window.tallaFiltro = objetivo;
+            }
+            aplicarVisibilidadCatalogo(window.categoriaActual || 'lenceria');
+        }
+
+        window.filtrarPorTalla = filtrarPorTalla;
+
         function aplicarVisibilidadCatalogo(categoria, nombreCategoria) {
             var seccionInicio = document.getElementById('seccionInicio');
             var seccionRedes = document.getElementById('seccionRedes');
@@ -206,6 +654,8 @@
             if (categoria === 'inicio') {
                 mostrar(seccionInicio, 'block');
                 mostrar(seccionRedes, 'block');
+                dibujarSubcategorias('inicio');
+                dibujarFiltroTallas('inicio', 0, 0);
 
                 var destacadosVisibles = 0;
                 for (var j = 0; j < productos.length; j++) {
@@ -231,17 +681,48 @@
                 mostrar(seccionCatalogo, 'block');
                 if (cuadricula) cuadricula.classList.remove('vista-inicio');
                 if (titulo && nombreCategoria) titulo.textContent = 'Categoría: ' + nombreCategoria;
+
+                dibujarSubcategorias(categoria);
+
+                if (categoria !== 'lenceria') window.tallaFiltro = 'todas';
+                var subActiva = window.subcategoriaActual || 'todas';
+                var filtroActivo = (categoria === 'lenceria' && window.tallaFiltro && window.tallaFiltro !== 'todas')
+                    ? window.tallaFiltro : null;
+
+                var visibles = 0;
+                var totalCat = 0;
                 for (var k = 0; k < productos.length; k++) {
-                    if (productos[k].getAttribute('data-category') === categoria) {
-                        productos[k].style.display = 'flex';
+                    var card = productos[k];
+                    if (card.getAttribute('data-category') !== categoria || !coincideSubcategoria(card, subActiva)) {
+                        card.style.display = 'none';
+                        continue;
+                    }
+                    totalCat++;
+                    if (filtroActivo) {
+                        var match = tarjetaTieneTallaDisponible(card, filtroActivo);
+                        if (match.ok) {
+                            if (match.idxVariante !== -1 && card._activa !== match.idxVariante && typeof pintarVariante === 'function') {
+                                pintarVariante(card, match.idxVariante);
+                            }
+                            card.style.display = 'flex';
+                            visibles++;
+                        } else {
+                            card.style.display = 'none';
+                        }
                     } else {
-                        productos[k].style.display = 'none';
+                        card.style.display = 'flex';
+                        visibles++;
                     }
                 }
+                dibujarFiltroTallas(categoria, visibles, totalCat);
             }
         }
 
         function cambiarVista(categoria, nombreCategoria, botonPresionado) {
+            if (window.categoriaActual !== categoria) {
+                window.subcategoriaActual = 'todas';
+                window.tallaFiltro = 'todas';
+            }
             window.categoriaActual = categoria;
             var botones = document.querySelectorAll('.cat-link');
             for (var i = 0; i < botones.length; i++) {
@@ -314,6 +795,7 @@
 
         function abrirCarrito() {
             if (typeof cerrarMenu === 'function') cerrarMenu();
+            if (typeof dibujarCarrito === 'function') dibujarCarrito();
             var d = document.getElementById('cartDrawer');
             var o = document.getElementById('cartOverlay');
             if (d && o) { d.classList.add('open'); o.classList.add('show'); }
@@ -415,6 +897,110 @@
             dibujarCarrito();
         }
 
+        /* ---------- Sugerencias de complementos dentro de Mi carrito (Opción A) ---------- */
+        function buscarTarjetaPorCodigo(codigoObjetivo) {
+            var tarjetas = document.querySelectorAll('.product-card');
+            var busq = String(codigoObjetivo || '').trim().toUpperCase();
+            for (var i = 0; i < tarjetas.length; i++) {
+                var cod = (tarjetas[i].getAttribute('data-codigo') || '').trim().toUpperCase();
+                if (cod && cod === busq) return tarjetas[i];
+            }
+            return null;
+        }
+
+        function estaEnCarrito(codigo, titulo) {
+            var codU = String(codigo || '').trim().toUpperCase();
+            var titU = String(titulo || '').trim().toUpperCase();
+            for (var i = 0; i < carrito.length; i++) {
+                var itCod = String(carrito[i].codigo || '').trim().toUpperCase();
+                var itTit = String(carrito[i].titulo || '').trim().toUpperCase();
+                if (codU && itCod === codU) return true;
+                if (titU && itTit === titU) return true;
+            }
+            return false;
+        }
+
+        function obtenerSugerenciasComplementos() {
+            var tarjetas = document.querySelectorAll('.product-card');
+            var lista = [];
+            for (var i = 0; i < tarjetas.length; i++) {
+                var t = tarjetas[i];
+                if (t.classList.contains('agotado')) continue;
+                var sub = (t.getAttribute('data-subcategory') || '').toLowerCase();
+                if (sub !== 'complementos' && sub.indexOf('complemento') === -1 && sub.indexOf('accesorio') === -1) continue;
+
+                var tituloEl = t.querySelector('.product-title');
+                var precioEl = t.querySelector('.product-price');
+                var imgEl = t.querySelector('.product-image img');
+                var titulo = tituloEl ? tituloEl.textContent.trim() : '';
+                var codigo = t.getAttribute('data-codigo') || titulo;
+                var precio = precioEl ? precioDeTexto(precioEl.textContent) : null;
+                if (!titulo || precio === null) continue;
+                if (estaEnCarrito(codigo, titulo)) continue;
+
+                var tallasDisp = t.querySelectorAll('.size-tag:not(.sin-stock)');
+                var variosColores = Boolean(t._variantes && t._variantes.length > 1);
+                var requiereOpciones = (tallasDisp.length > 0) || variosColores;
+
+                lista.push({
+                    codigo: codigo,
+                    titulo: titulo,
+                    precio: precio,
+                    img: imgEl ? imgEl.getAttribute('src') : '',
+                    requiereOpciones: requiereOpciones
+                });
+                if (lista.length >= 6) break;
+            }
+            return lista;
+        }
+
+        function construirSugerenciasCarrito() {
+            var sugerencias = obtenerSugerenciasComplementos();
+            if (!sugerencias.length) return '';
+
+            var cardsHtml = '';
+            for (var i = 0; i < sugerencias.length; i++) {
+                var s = sugerencias[i];
+                var thumb = s.img
+                    ? '<img src="' + escapar(s.img) + '" alt="' + escapar(s.titulo) + '" data-cod="' + escapar(s.codigo) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=this.getAttribute(\'data-cod\')">'
+                    : escapar(s.codigo);
+                cardsHtml +=
+                    '<div class="upsell-card">' +
+                        '<div class="upsell-thumb" data-upsell-ver="' + escapar(s.codigo) + '">' + thumb + '</div>' +
+                        '<span class="upsell-name" data-upsell-ver="' + escapar(s.codigo) + '">' + escapar(s.titulo) + '</span>' +
+                        '<span class="upsell-price">' + dinero(s.precio) + '</span>' +
+                        '<button type="button" class="upsell-add" data-upsell-add="' + escapar(s.codigo) + '">' +
+                            (s.requiereOpciones ? 'Elegir' : '+ Añadir') +
+                        '</button>' +
+                    '</div>';
+            }
+
+            return '<div class="cart-upsell">' +
+                       '<p class="cart-upsell-title">¿Deseas añadir algo más a tu compra?</p>' +
+                       '<div class="cart-upsell-track">' + cardsHtml + '</div>' +
+                   '</div>';
+        }
+
+        function abrirSugerenciaDesdeCarrito(codigo) {
+            var tarjeta = buscarTarjetaPorCodigo(codigo);
+            if (!tarjeta) return;
+            cerrarCarrito();
+            if (typeof abrirDetalle === 'function') abrirDetalle(tarjeta);
+        }
+
+        function anadirSugerenciaDesdeCarrito(codigo) {
+            var tarjeta = buscarTarjetaPorCodigo(codigo);
+            if (!tarjeta) return;
+            var tallasDisp = tarjeta.querySelectorAll('.size-tag:not(.sin-stock)');
+            var variosColores = Boolean(tarjeta._variantes && tarjeta._variantes.length > 1);
+            if (tallasDisp.length > 0 || variosColores) {
+                abrirSugerenciaDesdeCarrito(codigo);
+                mostrarAviso('Elige talla o color para añadir');
+                return;
+            }
+            agregarAlCarrito(tarjeta);
+        }
+
         function dibujarCarrito() {
             var lista = document.getElementById('cartItems');
             var pie = document.getElementById('cartFooter');
@@ -431,7 +1017,7 @@
                 var refCod = (it.codigo && it.titulo.toUpperCase() !== it.codigo.toUpperCase()) ? (' (' + it.codigo + ')') : '';
                 mensaje += '• ' + it.cantidad + ' x ' + it.titulo + refCod + (it.color ? ' - ' + it.color : '') + (it.talla ? ' - ' + it.talla : '') + ' (' + it.categoria + ') – ' + dinero(sub) + '\n';
                 html += '<div class="cart-item">' +
-                    '<div class="cart-thumb">' + (it.img ? '<img src="' + escapar(it.img) + '" alt="">' : '') + '</div>' +
+                    '<div class="cart-thumb">' + (it.img ? '<img src="' + escapar(it.img) + '" alt="" referrerpolicy="no-referrer">' : '') + '</div>' +
                     '<div class="cart-info">' +
                         '<span class="cart-name">' + escapar(it.titulo + (it.color ? ' - ' + it.color : '') + (it.talla ? ' - ' + it.talla : '')) + '</span>' +
                         '<span class="cart-cat">' + escapar(it.categoria) + ' · ' + dinero(it.precio) + '</span>' +
@@ -453,6 +1039,8 @@
                 html = '<div class="cart-empty"><p><strong>Tu carrito está vacío</strong></p>' +
                        '<p>Toca el botón del carrito en una prenda para añadirla.</p>' +
                        '<button type="button" class="btn-primary" onclick="cerrarCarrito()">Seguir viendo</button></div>';
+            } else {
+                html += construirSugerenciasCarrito();
             }
             lista.innerHTML = html;
             if (pie) pie.style.display = carrito.length ? 'block' : 'none';
@@ -509,6 +1097,16 @@
             if (add) {
                 var tarjeta = add.closest('.product-card');
                 if (tarjeta) agregarAlCarrito(tarjeta);
+                return;
+            }
+            var upsellAdd = objetivo.closest('[data-upsell-add]');
+            if (upsellAdd) {
+                anadirSugerenciaDesdeCarrito(upsellAdd.getAttribute('data-upsell-add'));
+                return;
+            }
+            var upsellVer = objetivo.closest('[data-upsell-ver]');
+            if (upsellVer) {
+                abrirSugerenciaDesdeCarrito(upsellVer.getAttribute('data-upsell-ver'));
                 return;
             }
             var accion = objetivo.closest('[data-accion]');
@@ -841,6 +1439,13 @@
     <!-- Contenedor del Catálogo -->
     <main class="container catalog-section" id="seccionCatalogo" style="display:none">
         <h2 class="section-title" id="tituloCategoria">Destacados</h2>
+
+        <!-- Pestañas de subcategorías (ej. Lencería: Todo | Prendas | Complementos) -->
+        <div id="filtroSubcategorias" class="filtro-subcategorias" style="display:none" aria-label="Subcategorías"></div>
+
+        <!-- Filtro rápido de tallas (visible en Lencería) -->
+        <div id="filtroTallas" class="filtro-tallas" style="display:none" aria-label="Filtrar por talla"></div>
+        <div id="filtroVacio" class="filtro-vacio" style="display:none"></div>
 
         <div class="catalog-grid vista-inicio">
 
@@ -1621,7 +2226,46 @@
             if (t === 'cartera' || t === 'carteras' || t === 'bolsos' || t === 'bolso') return 'carteritas';
             if (t === 'bebes') return 'bebe';
             if (t === 'ninas') return 'nina';
+            if (t === 'complemento' || t === 'complementos') return 'complementos';
             return t || 'general';
+        }
+
+        function nombreCanonicoCategoria(slug, textoOriginal) {
+            var mapa = {
+                'lenceria': 'Lencería',
+                'carteritas': 'Carteritas',
+                'mujer': 'Mujer',
+                'bebe': 'Bebé',
+                'nina': 'Niña'
+            };
+            return mapa[slug] || String(textoOriginal || '').trim() || 'General';
+        }
+
+        function nombreCanonicoSubcategoria(slug, textoOriginal) {
+            if (!slug) return '';
+            if (slug === 'complementos') return 'Complementos';
+            var limpio = String(textoOriginal || '').trim();
+            return limpio ? (limpio.charAt(0).toUpperCase() + limpio.slice(1)) : slug;
+        }
+
+        /* Separa "Lencería - Complemento" o "Lencería - Complementos" en categoría principal + subcategoría */
+        function parsearCategoria(texto) {
+            var crudo = String(texto || '').trim() || 'General';
+            var partes = crudo.split(/\s*[-–—\/|>]\s*/);
+            var principalRaw = (partes[0] || 'General').trim();
+            var subRaw = partes.length > 1 ? partes.slice(1).join(' ').trim() : '';
+
+            var catSlug = slugCategoria(principalRaw);
+            var catNombre = nombreCanonicoCategoria(catSlug, principalRaw);
+            var subSlug = subRaw ? slugCategoria(subRaw) : '';
+            var subNombre = subSlug ? nombreCanonicoSubcategoria(subSlug, subRaw) : '';
+
+            return {
+                catSlug: catSlug,
+                catNombre: catNombre,
+                subcatSlug: subSlug,
+                subcatNombre: subNombre
+            };
         }
 
         /* Convierte enlaces compartidos de Google Drive en URLs de imagen rápidas para web */
@@ -1658,7 +2302,7 @@
             var cod = String(codigoBase || '').trim();
             if (!nom) return cod;
             /* Si el nombre es solo el prefijo automático ("Lencería LEN0001" o "Carterita BLS0001"), muestra el código limpio */
-            var patronAuto = new RegExp('^(lencer[ií]a|carterita|carteritas|prenda|bolso)\\s+' + cod.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+            var patronAuto = new RegExp('^(lencer[ií]a|carterita|carteritas|complementos?|prenda|bolso)\\s+' + cod.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
             if (patronAuto.test(nom)) return cod;
             return nom;
         }
@@ -1759,8 +2403,11 @@
                 var estado = limpiarClave(val(f, ['estado']));
                 if (estado && estado !== 'activo') continue;
 
-                var catNombre = val(f, ['categoria']) || 'General';
-                var catSlug = slugCategoria(catNombre);
+                var catInfo = parsearCategoria(val(f, ['categoria']) || 'General');
+                var catNombre = catInfo.catNombre;
+                var catSlug = catInfo.catSlug;
+                var subcatSlug = catInfo.subcatSlug;
+                var subcatNombre = catInfo.subcatNombre;
                 var nombreRaw = val(f, ['nombre']);
                 var titulo = tituloMostrable(nombreRaw, codigoBase);
                 var colorRaw = val(f, ['color']);
@@ -1783,6 +2430,8 @@
                         codigo: codigoBase,
                         catSlug: catSlug,
                         catNombre: catNombre,
+                        subcatSlug: subcatSlug,
+                        subcatNombre: subcatNombre,
                         variantesOrden: [],
                         porColor: {}
                     };
@@ -1798,6 +2447,8 @@
                         titulo: titulo,
                         catSlug: catSlug,
                         catNombre: catNombre,
+                        subcatSlug: subcatSlug,
+                        subcatNombre: subcatNombre,
                         color: colorLimpio,
                         hex: hex,
                         descripcion: descripcion,
@@ -1858,6 +2509,9 @@
             var esDestacado = !agotado && esDestacadoVigente(p.destacadoHasta);
             card.className = 'product-card' + (agotado ? ' agotado' : '');
             card.setAttribute('data-category', p.catSlug);
+            card.setAttribute('data-category-name', p.catNombre);
+            card.setAttribute('data-subcategory', p.subcatSlug || '');
+            card.setAttribute('data-subcategory-name', p.subcatNombre || '');
             card.setAttribute('data-codigo', p.codigo);
             card.setAttribute('data-descripcion', p.descripcion || '');
             card.setAttribute('data-destacado', esDestacado ? 'true' : 'false');
@@ -1906,7 +2560,7 @@
                 '<div class="product-image">' + etiqueta +
                 '<img src="' + escapar(fotoSrc) + '" alt="' + escapar(p.titulo) + '" loading="lazy" referrerpolicy="no-referrer"></div>' +
                 '<div class="product-info">' +
-                '<span class="product-category">' + escapar(p.catNombre) + '</span>' +
+                '<span class="product-category">' + escapar(p.subcatNombre ? (p.catNombre + ' · ' + p.subcatNombre) : p.catNombre) + '</span>' +
                 '<h3 class="product-title">' + escapar(p.titulo) + '</h3>' +
                 ((p.codigo && p.titulo.toUpperCase() !== p.codigo.toUpperCase()) ? '<span class="product-code">' + escapar(p.codigo) + '</span>' : '') +
                 (coloresHTML ? '<div class="product-colors"><span class="size-label">Color:</span>' + coloresHTML + '</div>' : '') +
@@ -1994,6 +2648,7 @@
 
                     aplicarVisibilidadActual();
                     if (typeof prepararBotonesCarrito === 'function') prepararBotonesCarrito();
+                    if (typeof dibujarCarrito === 'function') dibujarCarrito();
 
                     var ahora = new Date();
                     var hora = ('0' + ahora.getHours()).slice(-2) + ':' + ('0' + ahora.getMinutes()).slice(-2);
